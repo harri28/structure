@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual Inted</title>
+<style>
+  :root {
+    --bg:          #F6F8FB;
+    --surface:     #FFFFFF;
+    --surface-2:   #F1F5F9;
+    --border:      #E2E8F0;
+    --border-2:    #CBD5E1;
+    --divider:     #EEF2F7;
+    --text:        #0B1B36;
+    --text-soft:   #3C4A63;
+    --text-muted:  #64748B;
+
+    --brand:       #0B2A57;
+    --brand-2:     #16366E;
+    --accent:      #2563EB;
+    --accent-soft: #DBEAFE;
+    --accent-ink:  #0C2E7A;
+
+    --go:        #16A34A;
+    --go-soft:   #DCFCE7;
+    --warn:      #CA8A04;
+    --warn-soft: #FEF3C7;
+    --stop:      #DC2626;
+    --stop-soft: #FEE2E2;
+
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-size: 12pt;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+  }
+  a { color: var(--accent); text-decoration: none; }
+
+  /* Carátula */
+  .cover {
+    background:
+      radial-gradient(1200px 500px at 85% -20%, rgba(37,99,235,.25), transparent 60%),
+      radial-gradient(900px 400px at -10% 110%, rgba(11,42,87,.5), transparent 55%),
+      linear-gradient(180deg, var(--brand) 0%, var(--brand-2) 100%);
+    color: #F2F6FD;
+    padding: 72px 28px 56px;
+  }
+  .cover-inner { max-width: 960px; margin: 0 auto; }
+  .brand-mark { display: inline-flex; align-items: center; gap: 14px; margin-bottom: 44px; }
+  .brand-glyph {
+    width: 60px; height: 60px; background: #F8FBFF; color: var(--brand);
+    display: grid; place-items: center; border-radius: 14px;
+    font-size: 30px; font-weight: 700; letter-spacing: -1px;
+  }
+  .brand-wordmark { display: flex; flex-direction: column; line-height: 1; }
+  .brand-wordmark .name { font-size: 28px; font-weight: 700; color: #F8FBFF; }
+  .brand-wordmark .eirl { font-size: 11px; letter-spacing: 3px; color: #A5BEE7; margin-top: 4px; font-weight: 600; }
+  .cover-rule { height: 1px; background: linear-gradient(90deg, rgba(255,255,255,.4), rgba(255,255,255,0)); margin-bottom: 36px; }
+  .cover-title { font-weight: 700; font-size: 60pt; line-height: 1.02; letter-spacing: -1.5px; margin: 0 0 18px; color: #FFFFFF; }
+  .cover-title em { font-style: italic; color: #AAC2EE; font-weight: 400; }
+  .cover-sub { font-size: 14pt; letter-spacing: .6px; color: #BCCAE5; text-transform: uppercase; margin-bottom: 44px; }
+  .cover-meta { display: flex; flex-wrap: wrap; gap: 28px; align-items: baseline; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.12); color: #A5BEE7; font-size: 12pt; }
+  .cover-meta dt { text-transform: uppercase; letter-spacing: 1.5px; font-size: 9pt; color: #7D96C4; margin-bottom: 4px; font-weight: 600; }
+  .cover-meta dd { margin: 0; color: #E4ECF9; font-weight: 500; }
+  .cover-version {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 6px 12px; background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 999px;
+    font-size: 11pt; color: #E4ECF9;
+  }
+  .cover-version::before {
+    content: ""; width: 7px; height: 7px; background: #7BE398;
+    border-radius: 50%; box-shadow: 0 0 10px rgba(123,227,152,.8);
+  }
+
+  .page { max-width: 900px; margin: 0 auto; padding: 56px 32px 72px; }
+
+  h2 { font-size: 24pt; font-weight: 700; letter-spacing: -0.5px; color: var(--text); margin: 56px 0 12px; }
+  h2 .lede { display: block; font-size: 10pt; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; font-weight: 700; }
+  h3 { font-size: 16pt; font-weight: 700; color: var(--text); margin: 40px 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--divider); }
+  h4 { font-size: 12pt; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent-ink); margin: 28px 0 10px; font-weight: 700; }
+  p { max-width: 65ch; margin: 10px 0; }
+  ul, ol { max-width: 65ch; padding-left: 22px; }
+  li + li { margin-top: 4px; }
+  strong { font-weight: 700; color: var(--text); }
+  code { background: var(--surface-2); color: var(--accent-ink); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); font-size: 11pt; }
+
+  .intro { padding: 24px 28px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; margin-bottom: 32px; }
+
+  .legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0 28px; }
+  .legend-item { display: flex; gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .legend-dot { width: 18px; height: 18px; border: 2.5px solid var(--go); border-radius: 4px; flex-shrink: 0; margin-top: 3px; }
+  .legend-dot.warn { border-color: var(--warn); }
+  .legend-dot.stop { border-color: var(--stop); }
+  .legend-label { font-size: 11pt; color: var(--text-soft); line-height: 1.45; }
+  .legend-label b { display: block; font-size: 12pt; color: var(--text); margin-bottom: 2px; }
+
+  .role-row { display: flex; gap: 8px; margin: 10px 0 20px; }
+  .role { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; font-size: 10pt; font-weight: 600; }
+  .role::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .role.jo  { background: #DBEAFE; color: #1D4ED8; }
+  .role.log { background: #E0E7FF; color: #4338CA; }
+  .role.alm { background: #FEF3C7; color: #92400E; }
+  .role.all { background: #E2E8F0; color: #334155; }
+
+  .step { margin: 22px 0; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .step-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
+  .step-num { font-size: 24pt; font-weight: 800; color: var(--accent); line-height: 1; min-width: 38px; }
+  .step-title { font-size: 14pt; font-weight: 700; color: var(--text); line-height: 1.3; }
+
+  .shot { position: relative; margin: 18px 0 8px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface-2); aspect-ratio: 1440 / 900; }
+  .shot img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .shot-caption { font-size: 10pt; color: var(--text-muted); text-align: center; margin-top: 6px; }
+
+  .mark { position: absolute; border: 2.5px solid var(--go); border-radius: 6px; pointer-events: none; box-shadow: 0 0 0 1px rgba(255,255,255,.85); }
+  .mark-tag { position: absolute; bottom: calc(100% + 4px); left: -2px; background: var(--go); color: #fff; font-size: 9pt; font-weight: 700; padding: 2px 7px; border-radius: 3px; white-space: nowrap; letter-spacing: .3px; }
+  .mark-tag.right { left: auto; right: -2px; }
+  .mark-tag.below { bottom: auto; top: calc(100% + 4px); }
+  .mark.warn { border-color: var(--warn); }
+  .mark.warn .mark-tag { background: var(--warn); }
+  .mark.stop { border-color: var(--stop); }
+  .mark.stop .mark-tag { background: var(--stop); }
+
+  .note { display: flex; gap: 14px; padding: 14px 18px; margin: 16px 0; border-radius: 8px; background: var(--warn-soft); border-left: 4px solid var(--warn); font-size: 11pt; }
+  .note.info { background: var(--accent-soft); border-left-color: var(--accent); }
+  .note.ok   { background: var(--go-soft); border-left-color: var(--go); }
+  .note-icon { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--warn); color: #fff; display: grid; place-items: center; font-size: 12pt; font-weight: 700; }
+  .note.info .note-icon { background: var(--accent); }
+  .note.ok   .note-icon { background: var(--go); }
+
+  table.ref { width: 100%; border-collapse: collapse; margin: 10px 0 20px; font-size: 11pt; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  table.ref th, table.ref td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--divider); vertical-align: top; }
+  table.ref th { background: var(--surface-2); font-size: 10pt; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); font-weight: 700; }
+
+  .status { display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 10pt; font-weight: 600; }
+  .status.borrador  { background: #E2E8F0; color: #475569; }
+  .status.enviado   { background: #DBEAFE; color: #1D4ED8; }
+  .status.en_rev    { background: #FEF3C7; color: #92400E; }
+  .status.aprobado  { background: #DCFCE7; color: #166534; }
+  .status.cotizado  { background: #EDE9FE; color: #6D28D9; }
+  .status.parcial   { background: #FED7AA; color: #9A3412; }
+  .status.atendido  { background: #CFFAFE; color: #155E75; }
+  .status.anulado   { background: #FEE2E2; color: #991B1B; }
+  .status.solicit   { background: #F3E8FF; color: #7E22CE; }
+
+  .section-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border-2), transparent); margin: 60px 0; }
+
+  @page { size: A4; margin: 15mm 12mm; }
+  @media print {
+    body { background: #fff; }
+    .page { padding: 0; max-width: none; }
+    .cover { page-break-after: always; min-height: 230mm; display: flex; align-items: center; padding: 40mm 20mm; }
+    .cover-title { font-size: 48pt; }
+    .step { page-break-inside: avoid; }
+    h2, h3, h4 { page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover-inner">
+    <div class="brand-mark">
+      <div class="brand-glyph">I</div>
+      <div class="brand-wordmark">
+        <span class="name">Inted</span>
+        <span class="eirl">E · I · R · L</span>
+      </div>
+    </div>
+    <div class="cover-rule"></div>
+    <h1 class="cover-title">Manual de Usuario<br><em>Web &amp; App Móvil</em></h1>
+    <p class="cover-sub">Sistema integral de gestión de obra</p>
+    <dl class="cover-meta">
+      <div><dt>Versión</dt><dd><span class="cover-version">v1.0</span></dd></div>
+      <div><dt>Audiencia</dt><dd>Jefe de Obra · Logística · Almacenero</dd></div>
+      <div><dt>Alcance</dt><dd>Operación cotidiana del sistema</dd></div>
+    </dl>
+  </div>
+</section>
+
+<div class="page">
+
+  <div class="intro">
+    <h2 style="margin-top:0">Bienvenido al manual operativo</h2>
+    <p>Este manual cubre la operación cotidiana del sistema <strong>Inted</strong> para los tres roles del campo: Jefe de Obra, Logística y Almacenero. Las capturas corresponden a pantallas reales del sistema, con los botones y menús tal como los vas a encontrar al ingresar con tu usuario.</p>
+    <p>El sistema vive en dos plataformas: la <strong>Web</strong> (uso diario desde oficina) y la <strong>App móvil Inted</strong> (operación en obra).</p>
+  </div>
+
+  <h2><span class="lede">Convenciones</span>Cómo leer este manual</h2>
+  <p>Sobre cada captura verás recuadros de color. Cada color indica qué tipo de acción es:</p>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot"></div><div class="legend-label"><b>Verde</b>Acción habilitada, confirmar o avanzar. Es seguro presionar.</div></div>
+    <div class="legend-item"><div class="legend-dot warn"></div><div class="legend-label"><b>Amarillo</b>Requiere atención: completar un dato o revisar antes de continuar.</div></div>
+    <div class="legend-item"><div class="legend-dot stop"></div><div class="legend-label"><b>Rojo</b>Acción destructiva o bloqueada: anular, eliminar.</div></div>
+  </div>
+
+  <div class="note info">
+    <div class="note-icon">i</div>
+    <div><strong>Antes de empezar.</strong> Para operar necesitas un usuario, el <strong>proyecto activo</strong> seleccionado y el rol correspondiente. Si no ves una opción del menú, tu rol no la tiene habilitada.</div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <h2><span class="lede">Parte 1</span>Web</h2>
+  <p>La versión web se usa desde oficina en el navegador. Contiene todas las pantallas del sistema.</p>
+
+  <h3>Login y acceso</h3>
+  <div class="role-row"><span class="role all">Todos los roles</span></div>
+
+  <article class="step">
+    <div class="step-head"><span class="step-num">1</span><span class="step-title">Pantalla principal tras el login</span></div>
+    <p>Después de ingresar usuario y contraseña entrás al dashboard del proyecto. En esta pantalla identificamos los puntos clave que van a aparecer en todas las vistas:</p>
+    <div class="shot">
+      <img src="docs/capturas/01_jo_dashboard.png" alt="Dashboard del proyecto">
+      <div class="mark" style="top:0.5%;left:0%;width:17.5%;height:98%"><div class="mark-tag">Menú del rol</div></div>
+      <div class="mark warn" style="top:1.5%;left:24%;width:11%;height:3.8%"><div class="mark-tag below">Proyecto activo</div></div>
+      <div class="mark warn" style="top:1.5%;left:35.3%;width:6.5%;height:3.8%"><div class="mark-tag below">Rol</div></div>
+      <div class="mark" style="top:1.5%;left:95.5%;width:2.5%;height:3.8%"><div class="mark-tag right">Salir</div></div>
+    </div>
+    <p class="shot-caption">Dashboard real del proyecto. Logo <b>INTED</b> arriba a la izquierda, menú lateral con las secciones del rol, chip del proyecto activo y rol junto al menú.</p>
+  </article>
+
+  <div class="section-divider"></div>
+
+  <h3>Jefe de Obra</h3>
+  <div class="role-row"><span class="role jo">Jefe de Obra</span></div>
+  <p>El Jefe de Obra es el residente del proyecto: decide qué se pide, aprueba las solicitudes del almacén, controla el avance y la cuadrilla.</p>
+
+  <h4>Crear un requerimiento</h4>
+  <article class="step">
+    <div class="step-head"><span class="step-num">2</span><span class="step-title">Nuevo requerimiento</span></div>
+    <p>Entra a <strong>Requerimientos → Nuevo</strong>. El formulario carga tus datos (solicitante, cargo, sector). Agregá líneas con el buscador en <strong>Relación de productos</strong>. La columna <code>STOCK EN OBRA</code> es el cupo restante del presupuesto.</p>
+    <ul>
+      <li><strong>Guardar borrador</strong>: queda en <span class="status borrador">Borrador</span>, no se envía.</li>
+      <li><strong>Enviar a Logística</strong>: pasa a <span class="status enviado">Enviado</span>, aparece en bandeja de Logística.</li>
+      <li><strong>Cancelar</strong>: descarta cambios.</li>
+    </ul>
+    <div class="shot">
+      <img src="docs/capturas/04_jo_req_crear.png" alt="Nuevo requerimiento">
+      <div class="mark" style="top:40.5%;left:19.5%;width:72%;height:7%"><div class="mark-tag">Agregar ítem al requerimiento</div></div>
+      <div class="mark warn" style="top:60.8%;left:19.5%;width:9.3%;height:3.5%"><div class="mark-tag below">Guardar borrador</div></div>
+      <div class="mark" style="top:60.8%;left:29.6%;width:11%;height:3.5%"><div class="mark-tag below">Enviar a Logística</div></div>
+      <div class="mark stop" style="top:60.8%;left:41.3%;width:5.1%;height:3.5%"><div class="mark-tag below">Cancelar</div></div>
+    </div>
+    <p class="shot-caption">Pantalla <b>Nuevo Requerimiento</b>. El botón azul <b>Enviar a Logística</b> confirma el pedido.</p>
+  </article>
+
+  <h4>Bandeja de solicitudes del Almacenero</h4>
+  <article class="step">
+    <div class="step-head"><span class="step-num">3</span><span class="step-title">Bandeja de entrada</span></div>
+    <p>Cuando el Almacenero manda una solicitud, aparece en tu <strong>Bandeja de Entrada</strong> con estado <span class="status solicit">Solicitado</span>. Tenés poder total sobre el pedido: podés cambiar cantidades, agregar o quitar insumos.</p>
+    <ul>
+      <li>Al <strong>Aprobar</strong>, la solicitud pasa a <span class="status enviado">Enviado</span> y sigue el flujo normal.</li>
+      <li>No existe "rechazar": si no la aprobás, queda en Solicitado.</li>
+    </ul>
+    <div class="shot">
+      <img src="docs/capturas/05_jo_req_bandeja.png" alt="Bandeja del JO">
+      <div class="mark warn" style="top:8%;left:17.8%;width:80%;height:40%"><div class="mark-tag">Solicitudes pendientes del Almacenero</div></div>
+    </div>
+    <p class="shot-caption">Bandeja de entrada del Jefe de Obra.</p>
+  </article>
+
+  <h4>Cuadrilla</h4>
+  <article class="step">
+    <div class="step-head"><span class="step-num">4</span><span class="step-title">Personal, frentes y asistencia</span></div>
+    <p>El módulo <strong>Cuadrilla</strong> concentra la gestión de personal con cinco pestañas: Personal, Cuadrilla (frentes de trabajo), Asistencia (resumen mensual), Cargos e Inactivos.</p>
+    <div class="shot">
+      <img src="docs/capturas/10_jo_cuadrilla.png" alt="Cuadrilla">
+      <div class="mark" style="top:20%;left:19.5%;width:38%;height:5.7%"><div class="mark-tag">Cinco pestañas del módulo</div></div>
+      <div class="mark" style="top:25.5%;left:90.5%;width:7.5%;height:3.8%"><div class="mark-tag right">Nuevo personal</div></div>
+    </div>
+    <p class="shot-caption">Módulo Cuadrilla · pestañas Personal, Cuadrilla, Asistencia, Cargos e Inactivos.</p>
+  </article>
+
+  <h4>Almacén (lectura)</h4>
+  <article class="step">
+    <div class="step-head"><span class="step-num">5</span><span class="step-title">Consultar stock físico</span></div>
+    <p>Desde el menú <strong>Almacén</strong> el JO puede ver el <strong>stock físico</strong> del almacén (entradas − salidas), las entradas registradas, las salidas y el reporte de consumo. No registra movimientos — eso lo hace el Almacenero.</p>
+    <div class="shot"><img src="docs/capturas/08_jo_stock.png" alt="Stock de almacén"></div>
+    <p class="shot-caption">Stock en almacén por insumo.</p>
+  </article>
+
+  <div class="section-divider"></div>
+
+  <h3>Logística</h3>
+  <div class="role-row"><span class="role log">Logística</span></div>
+  <p>Logística recibe los requerimientos aprobados por el Jefe de Obra, define cantidades definitivas, cotiza con proveedores y emite las guías de remisión.</p>
+
+  <h4>Dashboard de Logística</h4>
+  <article class="step">
+    <div class="step-head"><span class="step-num">6</span><span class="step-title">Panel inicial</span></div>
+    <p>El dashboard muestra los indicadores operativos del día: requerimientos por atender, cotizaciones, guías en tránsito y salidas recientes.</p>
+    <div class="shot">
+      <img src="docs/capturas/01_log_dashboard.png" alt="Dashboard Logística">
+      <div class="mark" style="top:0%;left:0%;width:17.5%;height:98%"><div class="mark-tag">Menú de Logística</div></div>
+    </div>
+    <p class="shot-caption">Dashboard de Logística.</p>
+  </article>
+
+  <h4>Revisar un requerimiento</h4>
+  <article class="step">
+    <div class="step-head"><span class="step-num">7</span><span class="step-title">Por atender</span></div>
+    <p>En <strong>Requerimientos → Por atender</strong> ves los REQ <span class="status enviado">Enviados</span> esperando revisión. Al abrir uno podés ajustar la <code>cantidad_aprobada</code> por línea, aprobarlo o anularlo.</p>
+    <div class="shot">
+      <img src="docs/capturas/02_log_req_por_atender.png" alt="REQ por atender">
+      <div class="mark warn" style="top:8%;left:17.8%;width:80%;height:40%"><div class="mark-tag">REQs pendientes de revisión</div></div>
+    </div>
+    <p class="shot-caption">Lista de requerimientos por atender.</p>
+  </article>
+
+  <h4>Compras (Órdenes de Compra)</h4>
+  <article class="step">
+    <div class="step-head"><span class="step-num">8</span><span class="step-title">Nueva OC</span></div>
+    <p>En <strong>Compras</strong> ves las Órdenes de Compra del proyecto. La OC agrupa los ítems a comprar a un proveedor con fecha de entrega, tipo de pago y número de factura. Formato: <code>OC{correlativo}-{año}</code>.</p>
+    <div class="shot"><img src="docs/capturas/07_log_compras.png" alt="Compras"></div>
+    <p class="shot-caption">Lista de Órdenes de Compra. La pestaña "Eliminadas" permite recuperar OC borradas por error.</p>
+  </article>
+
+  <h4>Guías de remisión</h4>
+  <article class="step">
+    <div class="step-head"><span class="step-num">9</span><span class="step-title">Generar guía</span></div>
+    <p>Desde <strong>Guías → Nueva</strong>. Agrupa las cotizaciones aprobadas que viajan juntas, carga transportista, placa y conductor. Al confirmar, la guía nace <span class="status enviado">En tránsito</span> y descuenta el <strong>cupo del presupuesto</strong>.</p>
+    <div class="shot"><img src="docs/capturas/10_log_guia_crear.png" alt="Nueva guía"></div>
+    <p class="shot-caption">Formulario de alta de Guía de Remisión.</p>
+    <div class="note"><div class="note-icon">!</div><div>Una cotización aprobada solo puede estar en <strong>una</strong> guía activa. Si anulás la guía, el stock se devuelve.</div></div>
+  </article>
+
+  <h4>Proveedores</h4>
+  <article class="step">
+    <div class="step-head"><span class="step-num">10</span><span class="step-title">Catálogo con lookup SUNAT</span></div>
+    <p>En <strong>Proveedores</strong>, al dar de alta uno nuevo, ingresás el RUC (11 dígitos) o DNI (8) y tocás el botón <strong>SUNAT</strong>: el sistema consulta y autocompleta razón social, dirección, estado y condición.</p>
+    <div class="shot"><img src="docs/capturas/11_log_proveedores.png" alt="Proveedores"></div>
+    <p class="shot-caption">Catálogo de proveedores de Logística.</p>
+  </article>
+
+  <div class="section-divider"></div>
+
+  <h3>Almacenero</h3>
+  <div class="role-row"><span class="role alm">Almacenero</span></div>
+  <p>El Almacenero recibe los materiales que llegan a obra, actualiza el stock físico y despacha salidas a los frentes.</p>
+
+  <h4>Dashboard del Almacenero</h4>
+  <article class="step">
+    <div class="step-head"><span class="step-num">11</span><span class="step-title">Panel reducido</span></div>
+    <p>El menú del Almacenero es breve: <strong>Dashboard</strong>, <strong>Requerimientos de Almacén</strong>, <strong>Almacén</strong> (expandible con Guías / Entradas / Salidas / Stock / Consumo) y <strong>Perfil</strong>. No ve módulos administrativos.</p>
+    <div class="shot">
+      <img src="docs/capturas/01_alm_dashboard.png" alt="Dashboard Almacenero">
+      <div class="mark" style="top:0%;left:0%;width:17.5%;height:98%"><div class="mark-tag">Menú del Almacenero</div></div>
+    </div>
+    <p class="shot-caption">Dashboard reducido del rol Almacenero.</p>
+  </article>
+
+  <h4>Solicitar material al Jefe de Obra</h4>
+  <article class="step">
+    <div class="step-head"><span class="step-num">12</span><span class="step-title">Nueva solicitud</span></div>
+    <p>En <strong>Requerimientos de Almacén → Nueva solicitud</strong>. Es un formulario <strong>atómico</strong>: se envía o se cancela, no hay "guardar borrador". La solicitud nace en <span class="status solicit">Solicitado</span> y aparece en la bandeja del Jefe de Obra.</p>
+    <div class="shot"><img src="docs/capturas/02_alm_req_solicitar.png" alt="Nueva solicitud"></div>
+    <p class="shot-caption">Form atómico para solicitar materiales al JO.</p>
+    <div class="note info"><div class="note-icon">i</div><div>Las solicitudes del Almacenero usan correlativo propio: <code>REQA001</code>, <code>REQA002</code>… No se mezclan con los REQ del Jefe de Obra.</div></div>
+  </article>
+
+  <h4>Recepcionar una guía</h4>
+  <article class="step">
+    <div class="step-head"><span class="step-num">13</span><span class="step-title">Almacén → Guías</span></div>
+    <p>Cuando Logística emite una guía, aparece en <strong>Almacén → Guías</strong>. El badge verde <strong>VERDE</strong> marca las que aún no fueron vistas. Tocá el ícono del ojo (columna "Acción") para abrir el detalle.</p>
+    <div class="shot">
+      <img src="docs/capturas/04_alm_guias.png" alt="Guías por recibir">
+      <div class="mark" style="top:14%;left:33%;width:7.5%;height:4.5%"><div class="mark-tag">VERDE = aún sin ver</div></div>
+      <div class="mark" style="top:23%;left:95.5%;width:2.5%;height:4%"><div class="mark-tag right">Ver / Registrar</div></div>
+    </div>
+    <p class="shot-caption">Lista de guías recibidas. El ícono azul abre el detalle de la guía.</p>
+    <p>En el detalle, botón <strong>Registrar guía</strong>: abre el formulario de recepción con los ítems despachados. Por cada ítem podés:</p>
+    <ul>
+      <li>Aceptar la <strong>cantidad igual</strong> a la despachada → listo.</li>
+      <li><strong>Reducir</strong> la cantidad si llegó menos → observación <b>obligatoria</b> con el motivo del faltante.</li>
+      <li>Más de lo despachado → bloqueado, no se puede recibir más.</li>
+    </ul>
+    <p>Al guardar, la guía pasa a <span class="status aprobado">Entregado</span> y el stock físico del almacén se incrementa.</p>
+  </article>
+
+  <h4>Registrar una salida (atención)</h4>
+  <article class="step">
+    <div class="step-head"><span class="step-num">14</span><span class="step-title">Nueva atención</span></div>
+    <p>En <strong>Almacén → Salidas → Nueva atención</strong>. Solo aparecen los insumos con stock disponible. Cargás cantidad, elegís el trabajador responsable (autocomplete de las cuadrillas), destino y observaciones. Al confirmar, el <strong>stock se descuenta automáticamente</strong>.</p>
+    <div class="shot"><img src="docs/capturas/06_alm_salidas.png" alt="Salidas"></div>
+    <p class="shot-caption">Lista de salidas (atenciones) del almacén.</p>
+  </article>
+
+  <h4>Consultar stock y consumo</h4>
+  <article class="step">
+    <div class="step-head"><span class="step-num">15</span><span class="step-title">Stock físico</span></div>
+    <p>En <strong>Almacén → Stock</strong> ves cuánto material está físicamente en bodega por insumo. En <strong>Consumo</strong> ves el reporte histórico agregado.</p>
+    <div class="shot"><img src="docs/capturas/07_alm_stock.png" alt="Stock almacén"></div>
+  </article>
+
+  <div class="section-divider"></div>
+
+  <h2><span class="lede">Parte 2</span>App móvil</h2>
+  <p>La app Inted para Android replica los flujos web desde el campo, con interfaz táctil adaptada a pantalla chica. Las acciones administrativas (importar presupuesto, catálogos maestros) siguen siendo exclusivas de la web.</p>
+
+  <article class="step">
+    <div class="step-head"><span class="step-num">16</span><span class="step-title">Login</span></div>
+    <p>Al abrir la app ves el <strong>logo de la empresa</strong> (sincronizado desde la configuración web) y el nombre. Ingresás usuario y contraseña. Si tu cuenta tiene varios proyectos, el siguiente paso es el selector de proyecto.</p>
+  </article>
+
+  <article class="step">
+    <div class="step-head"><span class="step-num">17</span><span class="step-title">Jefe de Obra en móvil</span></div>
+    <p>El <strong>drawer</strong> (menú lateral) replica el sidebar web. El <strong>bottom nav</strong> da acceso rápido a Dashboard, Presupuesto, Requerimientos, Almacén y Cuadrilla. El módulo Cuadrilla en móvil también trae sus cinco pestañas.</p>
+  </article>
+
+  <article class="step">
+    <div class="step-head"><span class="step-num">18</span><span class="step-title">Logística en móvil</span></div>
+    <p>Puede revisar REQs pendientes, crear cotizaciones desde el REQ, dar de alta OC con buscador de insumos con saldo comprable, generar guías de remisión y administrar proveedores con <strong>lookup SUNAT</strong> (botón al lado del RUC).</p>
+  </article>
+
+  <article class="step">
+    <div class="step-head"><span class="step-num">19</span><span class="step-title">Almacenero en móvil</span></div>
+    <p>El menú del Almacenero en móvil muestra <strong>"Solicitar al Jefe de Obra"</strong> (form atómico) y <strong>"Guías por recibir"</strong>. La pantalla de recepción trae checkbox por ítem (marcado por defecto), cantidad editable, observación obligatoria si recibís menos, y stock proyectado en vivo (<code>Stock: 5 → 12</code>). Botón grande verde <strong>Confirmar ingreso de material</strong>.</p>
+    <p>La <strong>Nueva atención</strong> usa el mismo flujo que la web con autocomplete de insumos con stock y trabajadores de cuadrilla.</p>
+  </article>
+
+  <div class="section-divider"></div>
+
+  <h2><span class="lede">Anexo</span>Estados del requerimiento</h2>
+  <table class="ref">
+    <thead><tr><th style="width:150px">Estado</th><th>Significado</th><th style="width:140px">Rol que actúa</th></tr></thead>
+    <tbody>
+      <tr><td><span class="status borrador">Borrador</span></td><td>El JO lo está preparando. No se envió.</td><td>Jefe de Obra</td></tr>
+      <tr><td><span class="status solicit">Solicitado</span></td><td>Pedido del Almacenero. Esperando aprobación del JO.</td><td>Jefe de Obra</td></tr>
+      <tr><td><span class="status enviado">Enviado</span></td><td>En bandeja de Logística.</td><td>Logística</td></tr>
+      <tr><td><span class="status en_rev">En revisión</span></td><td>Logística lo abrió. Ajustando cantidades.</td><td>Logística</td></tr>
+      <tr><td><span class="status aprobado">Aprobado</span></td><td>Cantidades definitivas. Listo para cotizar.</td><td>Logística</td></tr>
+      <tr><td><span class="status cotizado">Cotizado</span></td><td>Cotizaciones aprobadas, sin guía aún.</td><td>Logística</td></tr>
+      <tr><td><span class="status parcial">Atendido parcial</span></td><td>Despachado a medias o aprobado con menos cantidad.</td><td>Logística</td></tr>
+      <tr><td><span class="status atendido">Atendido</span></td><td>Entregado completo en obra.</td><td>—</td></tr>
+      <tr><td><span class="status anulado">Anulado</span></td><td>Cancelado. No se puede reabrir.</td><td>Logística</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="lede">Anexo</span>Glosario y numeraciones</h2>
+  <table class="ref">
+    <thead><tr><th>Concepto</th><th>Qué es</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Cupo del presupuesto</strong></td><td>Cuánto puedes todavía pedir de un insumo. Se descuenta al generar la guía. En la UI: <code>STOCK EN OBRA</code>.</td></tr>
+      <tr><td><strong>Stock físico</strong></td><td>Cuánto material realmente está en el almacén. Calculado: entradas − salidas.</td></tr>
+      <tr><td><strong>REQ</strong></td><td>Requerimiento del Jefe de Obra. <code>REQ001</code>, <code>REQ002</code>…</td></tr>
+      <tr><td><strong>REQA</strong></td><td>Solicitud del Almacenero. <code>REQA001</code>, <code>REQA002</code>…</td></tr>
+      <tr><td><strong>COT</strong></td><td>Cotización. <code>COT003-1</code>, <code>COT003-2</code>…</td></tr>
+      <tr><td><strong>OC</strong></td><td>Orden de compra. <code>OC{corr}-{año}</code>.</td></tr>
+      <tr><td><strong>GR</strong></td><td>Guía de Remisión. <code>GR-{año}-{corr}</code>.</td></tr>
+      <tr><td><strong>NA</strong></td><td>Atención / Salida. <code>NA00001</code>…</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note info"><div class="note-icon">i</div><div>Ante cualquier duda que este manual no cubra, consulta a tu <strong>administrador del sistema</strong>.</div></div>
+
+</div>
+
+</body>
+</html>

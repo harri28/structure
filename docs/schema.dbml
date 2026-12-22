@@ -1,0 +1,757 @@
+// Esquema del sistema Inted (generado automáticamente desde los modelos Django)
+// Importalo en https://chartdb.io/ o https://dbdiagram.io/ para ver el ER navegable.
+
+// ==== app: almacen ====
+
+Table almacen_cotizacion [note: "Cotizacion(id, proyecto, requerimiento_origen, numero, fecha, proveedor, ruc, di"] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  requerimiento_origen_id integer [ref: > requerimientos_requerimiento.id]
+  numero varchar(20) [not null]
+  fecha date [not null]
+  proveedor varchar(200) [not null]
+  ruc varchar(11) [not null]
+  direccion varchar(255) [not null]
+  celular varchar(20) [not null]
+  estado varchar(20) [not null]
+  observaciones text [not null]
+  archivo_pdf varchar(100)
+  created_at datetime [not null]
+}
+
+Table almacen_detallecotizacion [note: "DetalleCotizacion(id, cotizacion, insumo, descripcion, cantidad, precio_unitario"] {
+  id bigint [pk, increment]
+  cotizacion_id integer [not null, ref: > almacen_cotizacion.id]
+  insumo_id integer [ref: > presupuesto_insumopresupuesto.id]
+  descripcion varchar(400) [not null]
+  cantidad decimal(15,4) [not null]
+  precio_unitario decimal(15,4) [not null]
+  unidad varchar(20) [not null]
+}
+
+Table almacen_detalleentrada [note: "DetalleEntrada(id, entrada, insumo, descripcion, cantidad, precio_unitario, unid"] {
+  id bigint [pk, increment]
+  entrada_id integer [not null, ref: > almacen_entrada.id]
+  insumo_id integer [ref: > presupuesto_insumopresupuesto.id]
+  descripcion varchar(400) [not null]
+  cantidad decimal(15,4) [not null]
+  precio_unitario decimal(15,4) [not null]
+  unidad varchar(20) [not null]
+  detalle_guia_id integer [ref: > logistica_detalleguia.id]
+  observaciones varchar(300) [not null]
+}
+
+Table almacen_detalleordencompra [note: "DetalleOrdenCompra(id, orden, insumo, descripcion, cantidad, precio_unitario, un"] {
+  id bigint [pk, increment]
+  orden_id integer [not null, ref: > almacen_ordencompra.id]
+  insumo_id integer [ref: > presupuesto_insumopresupuesto.id]
+  descripcion varchar(400) [not null]
+  cantidad decimal(15,4) [not null]
+  precio_unitario decimal(15,4) [not null]
+  unidad varchar(20) [not null]
+}
+
+Table almacen_detallesalida [note: "DetalleSalida(id, salida, insumo, guia, descripcion, cantidad, precio_unitario, "] {
+  id bigint [pk, increment]
+  salida_id integer [not null, ref: > almacen_salida.id]
+  insumo_id integer [ref: > presupuesto_insumopresupuesto.id]
+  guia_id integer [ref: > logistica_guiaremision.id]
+  descripcion varchar(400) [not null]
+  cantidad decimal(15,4) [not null]
+  precio_unitario decimal(15,4) [not null]
+  unidad varchar(20) [not null]
+  observaciones text [not null]
+}
+
+Table almacen_entrada [note: "Entrada(id, proyecto, requerimiento, guia, estado, serie, numero_guia, fecha, pr"] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  requerimiento_id integer [ref: > requerimientos_requerimiento.id]
+  guia_id integer [unique, ref: > logistica_guiaremision.id]
+  estado varchar(20) [not null]
+  serie varchar(10) [not null]
+  numero_guia varchar(50) [not null]
+  fecha date [not null]
+  proveedor varchar(200) [not null]
+  descripcion varchar(300) [not null]
+  observaciones text [not null]
+  motivo_rechazo varchar(300) [not null]
+  created_at datetime [not null]
+}
+
+Table almacen_ordencompra [note: "OrdenCompra(id, proyecto, numero, fecha, proveedor, requerimiento, cotizacion, e"] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  numero varchar(20) [not null]
+  fecha date [not null]
+  proveedor varchar(200) [not null]
+  requerimiento_id integer [ref: > requerimientos_requerimiento.id]
+  cotizacion_id integer [ref: > almacen_cotizacion.id]
+  estado varchar(20) [not null]
+  plazo_entrega varchar(100) [not null]
+  observaciones text [not null]
+  created_at datetime [not null]
+}
+
+Table almacen_salida [note: "Salida(id, proyecto, requerimiento, numero, fecha, hora, destino, responsable, t"] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  requerimiento_id integer [ref: > requerimientos_requerimiento.id]
+  numero varchar(20) [not null]
+  fecha date [not null]
+  hora time
+  destino varchar(200) [not null]
+  responsable varchar(150) [not null]
+  trabajador_id integer [ref: > maquinaria_trabajador.id]
+  proveedor varchar(200) [not null]
+  factura varchar(50) [not null]
+  observaciones text [not null]
+  created_at datetime [not null]
+}
+
+// ==== app: api ====
+
+Table api_synclog [note: "Trazabilidad de requests idempotentes desde la app móvil."] {
+  id bigint [pk, increment]
+  client_uuid uuidfield [unique, not null]
+  usuario_id integer [ref: > auth_user.id]
+  endpoint varchar(120) [not null]
+  requerimiento_id integer [ref: > requerimientos_requerimiento.id]
+  registro_maquinaria_id integer [ref: > maquinaria_registromaquinaria.id]
+  created_at datetime [not null]
+}
+
+// ==== app: catalogo ====
+
+Table catalogo_producto [note: "Producto(id, codigo, descripcion, categoria, unidad, activo, created_at, updated"] {
+  id bigint [pk, increment]
+  codigo varchar(20) [unique, not null]
+  descripcion varchar(300) [not null]
+  categoria varchar(20) [not null]
+  unidad varchar(10) [not null]
+  activo boolean [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+// ==== app: configuracion ====
+
+Table configuracion_cargomanoobra [note: "Cargos de mano de obra y sus variantes para normalizar archivos importados."] {
+  id bigint [pk, increment]
+  codigo varchar(10) [unique, not null]
+  nombre varchar(100) [not null]
+  variantes text [not null]
+  orden integer [not null]
+  activo boolean [not null]
+}
+
+Table configuracion_configdecimal [note: "Configuración de cifras decimales por unidad de medida."] {
+  id bigint [pk, increment]
+  codigo varchar(20) [unique, not null]
+  nombre varchar(100) [not null]
+  descripcion varchar(200) [not null]
+  aliases text [not null]
+  decimales integer [not null]
+  activo boolean [not null]
+}
+
+Table configuracion_configempresa [note: "ConfigEmpresa(id, razon_social, ruc, direccion, telefono, email, web, moneda, ig"] {
+  id bigint [pk, increment]
+  razon_social varchar(200) [not null]
+  ruc varchar(11) [not null]
+  direccion varchar(300) [not null]
+  telefono varchar(30) [not null]
+  email varchar(254) [not null]
+  web varchar(200) [not null]
+  moneda varchar(10) [not null]
+  igv decimal(5,2) [not null]
+  logo varchar(100) [not null]
+  color_primario varchar(7) [not null]
+  imagen_marca varchar(100)
+  favicon varchar(100)
+  imagen_fondo_login varchar(100)
+  login_titulo varchar(80) [not null]
+  login_subtitulo varchar(120) [not null]
+  login_titulo_tamano integer [not null]
+  login_subtitulo_tamano integer [not null]
+  updated_at datetime [not null]
+}
+
+Table configuracion_imagenreporte [note: "ImagenReporte(id, reporte, imagen)"] {
+  id bigint [pk, increment]
+  reporte_id integer [not null, ref: > configuracion_reporte.id]
+  imagen varchar(100) [not null]
+}
+
+Table configuracion_perfilusuario [note: "PerfilUsuario(id, usuario, rol, cargo, telefono, cliente, ubicacion, descripcion"] {
+  id bigint [pk, increment]
+  usuario_id integer [unique, not null, ref: > auth_user.id]
+  rol_id integer [ref: > configuracion_rol.id]
+  cargo varchar(100) [not null]
+  telefono varchar(20) [not null]
+  cliente varchar(200) [not null]
+  ubicacion varchar(300) [not null]
+  descripcion text [not null]
+}
+
+Table configuracion_regladeteccioninsumo [note: "Palabras clave para clasificar insumos importados por tipo (EQUIPO, SUBCONTRATO,"] {
+  id bigint [pk, increment]
+  tipo varchar(20) [not null]
+  nombre varchar(100) [not null]
+  palabras text [not null]
+  orden integer [not null]
+  activo boolean [not null]
+}
+
+Table configuracion_reporte [note: "Reporte(id, modulo, titulo, descripcion, estado, created_at, updated_at)"] {
+  id bigint [pk, increment]
+  modulo varchar(30) [not null]
+  titulo varchar(200) [not null]
+  descripcion text [not null]
+  estado varchar(20) [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table configuracion_rol [note: "Rol(id, nombre, descripcion, puede_ver_dashboard, puede_crear_proyectos, puede_e"] {
+  id bigint [pk, increment]
+  nombre varchar(100) [unique, not null]
+  descripcion text [not null]
+  puede_ver_dashboard boolean [not null]
+  puede_crear_proyectos boolean [not null]
+  puede_eliminar_proyectos boolean [not null]
+  puede_gestionar_personal boolean [not null]
+  puede_configurar_proyecto boolean [not null]
+  puede_ver_presupuesto boolean [not null]
+  puede_editar_presupuesto boolean [not null]
+  puede_ver_almacen boolean [not null]
+  puede_crear_requerimientos boolean [not null]
+  puede_aprobar_requerimientos boolean [not null]
+  puede_gestionar_entradas boolean [not null]
+  puede_gestionar_salidas boolean [not null]
+  puede_gestionar_cotizaciones boolean [not null]
+  puede_gestionar_oc boolean [not null]
+  puede_editar_catalogo boolean [not null]
+  puede_ver_maquinaria boolean [not null]
+  puede_gestionar_maquinaria boolean [not null]
+  puede_ver_logistica boolean [not null]
+  puede_revisar_reqs_log boolean [not null]
+  puede_gestionar_inventarios_log boolean [not null]
+  puede_gestionar_almacen_log boolean [not null]
+  puede_gestionar_ctrl_maq_log boolean [not null]
+  puede_gestionar_abastecimiento boolean [not null]
+  puede_gestionar_cotizaciones_log boolean [not null]
+  puede_gestionar_logistica boolean [not null]
+  puede_administrar_usuarios boolean [not null]
+  puede_administrar_roles boolean [not null]
+  puede_configurar_empresa boolean [not null]
+  puede_ver_actividad boolean [not null]
+  acceso_todos_proyectos boolean [not null]
+  es_superadmin boolean [not null]
+  created_at datetime [not null]
+}
+
+Table configuracion_unidadmedida [note: "Catálogo de unidades de medida estandarizadas."] {
+  id bigint [pk, increment]
+  codigo varchar(20) [unique, not null]
+  nombre varchar(100) [not null]
+  descripcion varchar(200) [not null]
+  aliases text [not null]
+  decimales integer [not null]
+  activo boolean [not null]
+}
+
+// ==== app: logistica ====
+
+Table logistica_detalleguia [note: "DetalleGuia(id, guia, descripcion, unidad, cantidad)"] {
+  id bigint [pk, increment]
+  guia_id integer [not null, ref: > logistica_guiaremision.id]
+  descripcion varchar(400) [not null]
+  unidad varchar(20) [not null]
+  cantidad decimal(12,3) [not null]
+}
+
+Table logistica_detalleordencompralog [note: "DetalleOrdenCompraLog(id, orden, insumo, descripcion, unidad, cantidad, precio_u"] {
+  id bigint [pk, increment]
+  orden_id integer [not null, ref: > logistica_ordencompralog.id]
+  insumo_id integer [ref: > presupuesto_insumopresupuesto.id]
+  descripcion varchar(400) [not null]
+  unidad varchar(20) [not null]
+  cantidad decimal(12,3) [not null]
+  precio_unitario decimal(12,4) [not null]
+}
+
+Table logistica_guiaremision [note: "GuiaRemision(id, proyecto, numero, fecha_emision, fecha_traslado, motivo, motivo"] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  numero varchar(30) [not null]
+  fecha_emision date [not null]
+  fecha_traslado date [not null]
+  motivo varchar(20) [not null]
+  motivo_otro varchar(200) [not null]
+  origen varchar(300) [not null]
+  destino varchar(300) [not null]
+  transportista_id integer [ref: > logistica_transportista.id]
+  placa varchar(15) [not null]
+  conductor varchar(100) [not null]
+  licencia varchar(20) [not null]
+  peso_kg decimal(10,2)
+  observaciones text [not null]
+  estado varchar(20) [not null]
+  requerimiento_id integer [ref: > requerimientos_requerimiento.id]
+  vista_por_almacen boolean [not null]
+  creado_en datetime [not null]
+}
+
+Table logistica_ordencompralog [note: "Orden de Compra gestionada desde el módulo Compras de Logística."] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  numero varchar(30) [not null]
+  proveedor_id integer [ref: > logistica_proveedor.id]
+  fecha_entrega date [not null]
+  tipo_pago varchar(20) [not null]
+  numero_factura varchar(50) [not null]
+  costo_envio decimal(12,2) [not null]
+  observaciones text [not null]
+  created_by_id integer [ref: > auth_user.id]
+  created_at datetime [not null]
+  deleted_at datetime
+  deleted_by_id integer [ref: > auth_user.id]
+}
+
+Table logistica_proveedor [note: "Catálogo global de proveedores de mercadería."] {
+  id bigint [pk, increment]
+  ruc varchar(11) [not null]
+  razon_social varchar(200) [not null]
+  nombre_comercial varchar(200) [not null]
+  telefono varchar(50) [not null]
+  email varchar(254) [not null]
+  persona_contacto varchar(150) [not null]
+  direccion varchar(300) [not null]
+  referencia varchar(300) [not null]
+  estado_sunat varchar(40) [not null]
+  condicion_sunat varchar(40) [not null]
+  tipo_contribuyente varchar(100) [not null]
+  fecha_inicio_actividades varchar(20) [not null]
+  activo boolean [not null]
+  created_at datetime [not null]
+}
+
+Table logistica_transportista [note: "Transportista(id, ruc, razon_social, contacto, telefono, email, activo)"] {
+  id bigint [pk, increment]
+  ruc varchar(11) [not null]
+  razon_social varchar(200) [not null]
+  contacto varchar(100) [not null]
+  telefono varchar(20) [not null]
+  email varchar(254) [not null]
+  activo boolean [not null]
+}
+
+// ==== app: maquinaria ====
+
+Table maquinaria_asistencia [note: "Asistencia(id, trabajador, fecha, estado, observacion, created_at, updated_at)"] {
+  id bigint [pk, increment]
+  trabajador_id integer [not null, ref: > maquinaria_trabajador.id]
+  fecha date [not null]
+  estado varchar(2) [not null]
+  observacion varchar(200) [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table maquinaria_cuadrilla [note: "Cuadrilla(id, proyecto, nombre, descripcion, capataz, ubicacion, fecha_inicio, f"] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  nombre varchar(200) [not null]
+  descripcion text [not null]
+  capataz_id integer [ref: > maquinaria_trabajador.id]
+  ubicacion varchar(200) [not null]
+  fecha_inicio date
+  fecha_fin date
+  activo boolean [not null]
+  created_at datetime [not null]
+}
+
+Table maquinaria_documentotrabajador [note: "DocumentoTrabajador(id, trabajador, nombre, archivo, fecha_subida)"] {
+  id bigint [pk, increment]
+  trabajador_id integer [not null, ref: > maquinaria_trabajador.id]
+  nombre varchar(150) [not null]
+  archivo varchar(100) [not null]
+  fecha_subida datetime [not null]
+}
+
+Table maquinaria_integrantecuadrilla [note: "IntegranteCuadrilla(id, cuadrilla, trabajador, fecha_alta)"] {
+  id bigint [pk, increment]
+  cuadrilla_id integer [not null, ref: > maquinaria_cuadrilla.id]
+  trabajador_id integer [not null, ref: > maquinaria_trabajador.id]
+  fecha_alta date [not null]
+}
+
+Table maquinaria_liquidacion [note: "Agrupa los partes diarios de una máquina en un período mensual."] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  maquinaria_id integer [not null, ref: > maquinaria_maquinaria.id]
+  numero integer [not null]
+  periodo date [not null]
+  estado varchar(10) [not null]
+  created_at datetime [not null]
+}
+
+Table maquinaria_maquinaria [note: "Maquinaria(id, codigo, nombre, tipo_equipo, marca, modelo, placa, costo, modalid"] {
+  id bigint [pk, increment]
+  codigo varchar(30) [unique, not null]
+  nombre varchar(200) [not null]
+  tipo_equipo varchar(20) [not null]
+  marca varchar(100) [not null]
+  modelo varchar(100) [not null]
+  placa varchar(20) [not null]
+  costo decimal(14,2) [not null]
+  modalidad_costo varchar(15) [not null]
+  costo_hora decimal(12,4) [not null]
+  propietario_documento varchar(15) [not null]
+  propietario_razon_social varchar(200) [not null]
+  propietario_celular varchar(20) [not null]
+  propietario_direccion varchar(300) [not null]
+  operador varchar(200) [not null]
+  fecha_llegada date
+  fecha_reinicio date
+  fecha_salida_obra date
+  activo boolean [not null]
+}
+
+Table maquinaria_registrodiario [note: "RegistroDiario(id, proyecto, fecha, partida, cuadrilla, horas, observacion, crea"] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  fecha date [not null]
+  partida_id integer [ref: > presupuesto_partida.id]
+  cuadrilla_id integer [not null, ref: > maquinaria_cuadrilla.id]
+  horas decimal(6,2) [not null]
+  observacion text [not null]
+  created_at datetime [not null]
+}
+
+Table maquinaria_registromaquinaria [note: "RegistroMaquinaria(id, proyecto, fecha, partida, insumo, maquinaria, liquidacion"] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  fecha date [not null]
+  partida_id integer [ref: > presupuesto_partida.id]
+  insumo_id integer [ref: > presupuesto_insumopresupuesto.id]
+  maquinaria_id integer [ref: > maquinaria_maquinaria.id]
+  liquidacion_id integer [ref: > maquinaria_liquidacion.id]
+  numero_parte integer
+  numero_turno integer
+  combustible decimal(8,2)
+  codigo varchar(30) [not null]
+  nombre varchar(200) [not null]
+  tipo_equipo varchar(20) [not null]
+  marca varchar(100) [not null]
+  modelo varchar(100) [not null]
+  placa varchar(20) [not null]
+  costo decimal(14,2) [not null]
+  modalidad_costo varchar(15) [not null]
+  modalidad varchar(15) [not null]
+  propietario varchar(200) [not null]
+  operador varchar(200) [not null]
+  hora_entrada decimal(10,2)
+  hora_salida decimal(10,2)
+  hora_inicio decimal(10,2)
+  hora_fin decimal(10,2)
+  horas decimal(6,2) [not null]
+  observacion text [not null]
+  fecha_llegada date
+  fecha_reinicio date
+  fecha_salida date
+  created_at datetime [not null]
+}
+
+Table maquinaria_tipopersonal [note: "TipoPersonal(id, codigo, nombre, costo_hora, activo)"] {
+  id bigint [pk, increment]
+  codigo varchar(20) [unique, not null]
+  nombre varchar(100) [not null]
+  costo_hora decimal(12,4) [not null]
+  activo boolean [not null]
+}
+
+Table maquinaria_trabajador [note: "Trabajador(id, proyecto, nombres, apellidos, dni, fecha_nacimiento, sexo, estado"] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  nombres varchar(150) [not null]
+  apellidos varchar(150) [not null]
+  dni varchar(15) [not null]
+  fecha_nacimiento date
+  sexo varchar(1) [not null]
+  estado_civil varchar(15) [not null]
+  lugar_nacimiento varchar(150) [not null]
+  telefono varchar(20) [not null]
+  telefono2 varchar(20) [not null]
+  email varchar(254) [not null]
+  direccion varchar(300) [not null]
+  distrito varchar(80) [not null]
+  provincia varchar(80) [not null]
+  departamento varchar(80) [not null]
+  emergencia_nombre varchar(150) [not null]
+  emergencia_parentesco varchar(50) [not null]
+  emergencia_telefono varchar(20) [not null]
+  tipo_personal_id integer [ref: > maquinaria_tipopersonal.id]
+  fecha_ingreso date
+  anios_experiencia integer
+  experiencia_descripcion text [not null]
+  habilidades text [not null]
+  tiene_licencia boolean [not null]
+  licencia_categoria varchar(10) [not null]
+  licencia_numero varchar(30) [not null]
+  licencia_vencimiento date
+  opera_maquinaria_pesada boolean [not null]
+  maquinas_opera text [not null]
+  regimen_pension varchar(15) [not null]
+  cuspp varchar(20) [not null]
+  tiene_essalud boolean [not null]
+  tiene_sctr boolean [not null]
+  banco varchar(50) [not null]
+  cuenta_cci varchar(25) [not null]
+  foto varchar(100) [not null]
+  cv varchar(100) [not null]
+  observaciones text [not null]
+  activo boolean [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+// ==== app: presupuesto ====
+
+Table presupuesto_ampliacioninsumo [note: "Adición manual de cantidad a un insumo ya importado."] {
+  id bigint [pk, increment]
+  insumo_id integer [not null, ref: > presupuesto_insumopresupuesto.id]
+  cantidad decimal(15,4) [not null]
+  justificacion text [not null]
+  usuario_id integer [ref: > auth_user.id]
+  fecha datetime [not null]
+}
+
+Table presupuesto_avancemensual [note: "Registro mensual (acumulado al cierre del mes) del avance de la obra."] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  anio integer [not null]
+  mes integer [not null]
+  programado_pct decimal(5,2) [not null]
+  ejecutado_pct decimal(5,2) [not null]
+  monto_programado decimal(15,2) [not null]
+  monto_ejecutado decimal(15,2) [not null]
+  observaciones text [not null]
+  created_by_id integer [ref: > auth_user.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table presupuesto_cambionombreinsumo [note: "Cambio manual del nombre (descripción) de un insumo del presupuesto."] {
+  id bigint [pk, increment]
+  insumo_id integer [not null, ref: > presupuesto_insumopresupuesto.id]
+  nombre_anterior varchar(300) [not null]
+  nombre_nuevo varchar(300) [not null]
+  justificacion text [not null]
+  usuario_id integer [ref: > auth_user.id]
+  fecha datetime [not null]
+}
+
+Table presupuesto_incidenciaobra [note: "Incidencia o evento ocurrido en obra durante el mes."] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  fecha date [not null]
+  tipo varchar(20) [not null]
+  severidad varchar(10) [not null]
+  partida_id integer [ref: > presupuesto_partida.id]
+  descripcion text [not null]
+  responsable varchar(200) [not null]
+  estado varchar(10) [not null]
+  created_by_id integer [ref: > auth_user.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table presupuesto_insumopresupuesto [note: "InsumoPresupuesto(id, presupuesto, tipo, codigo, descripcion, unidad, cantidad_t"] {
+  id bigint [pk, increment]
+  presupuesto_id integer [not null, ref: > presupuesto_presupuesto.id]
+  tipo varchar(20) [not null]
+  codigo varchar(60) [not null]
+  descripcion varchar(400) [not null]
+  unidad varchar(20) [not null]
+  cantidad_total decimal(18,4) [not null]
+  cantidad decimal(18,4) [not null]
+  stock_almacen decimal(18,4) [not null]
+  costo_unitario decimal(15,4) [not null]
+  total decimal(18,4) [not null]
+}
+
+Table presupuesto_modificacion [note: "Modificacion(id, proyecto, tipo, numero, nombre, estado, created_at)"] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  tipo varchar(20) [not null]
+  numero integer [not null]
+  nombre varchar(300) [not null]
+  estado varchar(20) [not null]
+  created_at datetime [not null]
+}
+
+Table presupuesto_partida [note: "Partida(id, presupuesto, padre, codigo, nombre, nivel, orden, unidad, cantidad, "] {
+  id bigint [pk, increment]
+  presupuesto_id integer [not null, ref: > presupuesto_presupuesto.id]
+  padre_id integer [ref: > presupuesto_partida.id]
+  codigo varchar(50) [not null]
+  nombre varchar(500) [not null]
+  nivel integer [not null]
+  orden integer [not null]
+  unidad varchar(20) [not null]
+  cantidad decimal(15,4) [not null]
+  precio_unitario decimal(15,4) [not null]
+  parcial decimal(15,2)
+}
+
+Table presupuesto_partidamodificacion [note: "PartidaModificacion(id, modificacion, subtipo, partida_origen, codigo, nombre, u"] {
+  id bigint [pk, increment]
+  modificacion_id integer [not null, ref: > presupuesto_modificacion.id]
+  subtipo varchar(20) [not null]
+  partida_origen_id integer [ref: > presupuesto_partida.id]
+  codigo varchar(50) [not null]
+  nombre varchar(500) [not null]
+  unidad varchar(20) [not null]
+  cantidad decimal(15,4) [not null]
+  precio_unitario decimal(15,4) [not null]
+  orden integer [not null]
+}
+
+Table presupuesto_presupuesto [note: "Presupuesto(id, proyecto, nombre, archivo_origen, fecha_importacion, created_at,"] {
+  id bigint [pk, increment]
+  proyecto_id integer [unique, not null, ref: > proyectos_proyecto.id]
+  nombre varchar(200) [not null]
+  archivo_origen varchar(300) [not null]
+  fecha_importacion datetime
+  created_at datetime [not null]
+  gastos_generales_pct decimal(6,2) [not null]
+  utilidad_pct decimal(6,2) [not null]
+  igv_pct decimal(6,2) [not null]
+  supervision_pct decimal(6,2) [not null]
+}
+
+Table presupuesto_recursopartida [note: "RecursoPartida(id, partida, tipo, codigo, descripcion, unidad, cantidad, precio_"] {
+  id bigint [pk, increment]
+  partida_id integer [not null, ref: > presupuesto_partida.id]
+  tipo varchar(20) [not null]
+  codigo varchar(50) [not null]
+  descripcion varchar(400) [not null]
+  unidad varchar(20) [not null]
+  cantidad decimal(15,4) [not null]
+  precio_unitario decimal(15,4) [not null]
+}
+
+// ==== app: proyectos ====
+
+Table proyectos_proyecto [note: "Proyecto(id, codigo, nombre, empresa_ejecutora, cliente, ubicacion, sector, resp"] {
+  id bigint [pk, increment]
+  codigo varchar(30) [unique, not null]
+  nombre varchar(300) [not null]
+  empresa_ejecutora varchar(200) [not null]
+  cliente varchar(200) [not null]
+  ubicacion varchar(300) [not null]
+  sector varchar(200) [not null]
+  responsable varchar(150) [not null]
+  cargo_responsable varchar(150) [not null]
+  fecha_inicio date
+  fecha_fin date
+  plazo_dias integer
+  estado varchar(20) [not null]
+  descripcion text [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table proyectos_proyectomiembro [note: "ProyectoMiembro(id, proyecto, usuario, rol, agregado)"] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  usuario_id integer [not null, ref: > auth_user.id]
+  rol_id integer [ref: > configuracion_rol.id]
+  agregado datetime [not null]
+}
+
+// ==== app: registro ====
+
+Table registro_notificacion [note: "Notificacion(id, usuario, titulo, mensaje, url, tipo, leida, fecha)"] {
+  id bigint [pk, increment]
+  usuario_id integer [not null, ref: > auth_user.id]
+  titulo varchar(200) [not null]
+  mensaje text [not null]
+  url varchar(500) [not null]
+  tipo varchar(10) [not null]
+  leida boolean [not null]
+  fecha datetime [not null]
+}
+
+Table registro_registroaccion [note: "RegistroAccion(id, usuario, fecha, accion, modulo, descripcion, ip, user_agent)"] {
+  id bigint [pk, increment]
+  usuario_id integer [ref: > auth_user.id]
+  fecha datetime [not null]
+  accion varchar(20) [not null]
+  modulo varchar(50) [not null]
+  descripcion text [not null]
+  ip genericipaddressfield
+  user_agent text [not null]
+}
+
+// ==== app: requerimientos ====
+
+Table requerimientos_detallerequerimiento [note: "DetalleRequerimiento(id, requerimiento, insumo, codigo, descripcion, cantidad, u"] {
+  id bigint [pk, increment]
+  requerimiento_id integer [not null, ref: > requerimientos_requerimiento.id]
+  insumo_id integer [ref: > presupuesto_insumopresupuesto.id]
+  codigo varchar(60) [not null]
+  descripcion varchar(400) [not null]
+  cantidad decimal(15,4) [not null]
+  unidad varchar(20) [not null]
+  cantidad_requerida decimal(15,4) [not null]
+  cantidad_aprobada decimal(15,4)
+  insumo_sustituto_id integer [ref: > presupuesto_insumopresupuesto.id]
+  justificacion varchar(400) [not null]
+  observacion varchar(300) [not null]
+}
+
+Table requerimientos_historialrevisionreq [note: "HistorialRevisionReq(id, requerimiento, accion, insumo, insumo_original, descrip"] {
+  id bigint [pk, increment]
+  requerimiento_id integer [not null, ref: > requerimientos_requerimiento.id]
+  accion varchar(10) [not null]
+  insumo_id integer [ref: > presupuesto_insumopresupuesto.id]
+  insumo_original_id integer [ref: > presupuesto_insumopresupuesto.id]
+  descripcion varchar(400) [not null]
+  unidad varchar(20) [not null]
+  cantidad decimal(15,4) [not null]
+  justificacion text [not null]
+  usuario_id integer [ref: > auth_user.id]
+  fecha datetime [not null]
+}
+
+Table requerimientos_requerimiento [note: "Requerimiento(id, proyecto, numero_global, numero, fecha, tipo, obra, solicitant"] {
+  id bigint [pk, increment]
+  proyecto_id integer [not null, ref: > proyectos_proyecto.id]
+  numero_global varchar(10) [not null]
+  numero varchar(20) [not null]
+  fecha date [not null]
+  tipo varchar(20) [not null]
+  obra varchar(200) [not null]
+  solicitante varchar(150) [not null]
+  cargo_solicitante varchar(150) [not null]
+  sector_obra varchar(200) [not null]
+  estado varchar(20) [not null]
+  observaciones text [not null]
+  aprobacion_vista boolean [not null]
+  created_at datetime [not null]
+  created_by_id integer [ref: > auth_user.id]
+  cotizacion_sistema_id integer [ref: > almacen_cotizacion.id]
+  cotizacion_pdf varchar(100)
+  es_ajuste boolean [not null]
+  origen varchar(10) [not null]
+}
+
+// ==== Relaciones M2M (tablas pivote auto-generadas por Django) ====
+
+// logistica_guiaremision ↔ almacen_cotizacion  (through: logistica_guiaremision_cotizaciones)
+Ref: logistica_guiaremision.id <> almacen_cotizacion.id
+// logistica_guiaremision ↔ logistica_ordencompralog  (through: logistica_guiaremision_ocs)
+Ref: logistica_guiaremision.id <> logistica_ordencompralog.id

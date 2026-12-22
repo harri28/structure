@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagramas de Procesos Inted</title>
+<style>
+  :root {
+    --bg: #F6F8FB;
+    --surface: #FFFFFF;
+    --border: #E2E8F0;
+    --divider: #EEF2F7;
+    --text: #0B1B36;
+    --text-soft: #3C4A63;
+    --text-muted: #64748B;
+
+    --brand: #0B2A57;
+    --brand-2: #16366E;
+    --accent: #2563EB;
+
+    --go:    #16A34A;
+    --warn:  #CA8A04;
+    --stop:  #DC2626;
+    --jo:    #2563EB;
+    --log:   #7C3AED;
+    --alm:   #D97706;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-size: 12pt;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+  }
+
+  .cover {
+    background:
+      radial-gradient(1200px 500px at 85% -20%, rgba(37,99,235,.25), transparent 60%),
+      radial-gradient(900px 400px at -10% 110%, rgba(11,42,87,.5), transparent 55%),
+      linear-gradient(180deg, var(--brand) 0%, var(--brand-2) 100%);
+    color: #F2F6FD;
+    padding: 72px 28px 56px;
+  }
+  .cover-inner { max-width: 960px; margin: 0 auto; }
+  .brand-mark { display: inline-flex; align-items: center; gap: 14px; margin-bottom: 44px; }
+  .brand-glyph { width: 60px; height: 60px; background: #F8FBFF; color: var(--brand); display: grid; place-items: center; border-radius: 14px; font-size: 30px; font-weight: 700; }
+  .brand-wordmark { display: flex; flex-direction: column; line-height: 1; }
+  .brand-wordmark .name { font-size: 28px; font-weight: 700; color: #F8FBFF; }
+  .brand-wordmark .eirl { font-size: 11px; letter-spacing: 3px; color: #A5BEE7; margin-top: 4px; font-weight: 600; }
+  .cover-rule { height: 1px; background: linear-gradient(90deg, rgba(255,255,255,.4), rgba(255,255,255,0)); margin-bottom: 36px; }
+  .cover-title { font-weight: 700; font-size: 54pt; line-height: 1.02; letter-spacing: -1.5px; margin: 0 0 18px; color: #FFFFFF; }
+  .cover-title em { font-style: italic; color: #AAC2EE; font-weight: 400; }
+  .cover-sub { font-size: 14pt; color: #BCCAE5; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 44px; }
+  .cover-meta { display: flex; gap: 28px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.12); font-size: 12pt; }
+  .cover-meta dt { text-transform: uppercase; letter-spacing: 1.5px; font-size: 9pt; color: #7D96C4; margin-bottom: 4px; font-weight: 600; }
+  .cover-meta dd { margin: 0; color: #E4ECF9; font-weight: 500; }
+  .cover-version { display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; font-size: 11pt; color: #E4ECF9; }
+  .cover-version::before { content: ""; width: 7px; height: 7px; background: #7BE398; border-radius: 50%; }
+
+  .page { max-width: 1000px; margin: 0 auto; padding: 48px 28px 64px; }
+
+  h2 { font-size: 22pt; font-weight: 700; color: var(--text); margin: 44px 0 8px; }
+  h2 .lede { display: block; font-size: 10pt; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; font-weight: 700; }
+  h3 { font-size: 15pt; font-weight: 700; color: var(--text); margin: 28px 0 10px; }
+  p { max-width: 70ch; }
+
+  .intro { padding: 20px 24px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; margin-bottom: 28px; }
+
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px,1fr));
+    gap: 12px;
+    margin: 18px 0 8px;
+  }
+  .legend-item {
+    display: flex; gap: 10px; align-items: center;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 11pt;
+  }
+  .legend-sym {
+    width: 46px; height: 32px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+  }
+  .legend-label b { display: block; font-size: 11.5pt; color: var(--text); margin-bottom: 1px; }
+  .legend-label { color: var(--text-soft); font-size: 10.5pt; line-height: 1.3; }
+
+  .diagram-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 16px 24px;
+    margin: 18px 0 28px;
+  }
+  .diagram-wrap svg { display: block; width: 100%; height: auto; }
+  .diagram-note { font-size: 10pt; color: var(--text-muted); text-align: center; margin-top: 6px; }
+
+  .role-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 8px;
+    border-radius: 999px;
+    font-size: 10pt;
+    font-weight: 600;
+  }
+  .role-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; }
+  .role-chip.jo  { background: #DBEAFE; color: #1D4ED8; }
+  .role-chip.jo::before  { background: #1D4ED8; }
+  .role-chip.log { background: #EDE4FE; color: #6D28D9; }
+  .role-chip.log::before { background: #6D28D9; }
+  .role-chip.alm { background: #FEF3C7; color: #B45309; }
+  .role-chip.alm::before { background: #B45309; }
+
+  /* SVG estilos */
+  .node-start, .node-end { fill: #0F172A; }
+  .node-start text, .node-end text { fill: #fff; font-weight: 700; }
+  .node-process { fill: #DBEAFE; stroke: #2563EB; stroke-width: 1.5; }
+  .node-decision { fill: #FEF3C7; stroke: #CA8A04; stroke-width: 1.5; }
+  .node-io { fill: #E0E7FF; stroke: #4338CA; stroke-width: 1.5; }
+  .node-success { fill: #DCFCE7; stroke: #16A34A; stroke-width: 1.5; }
+  .node-stop    { fill: #FEE2E2; stroke: #DC2626; stroke-width: 1.5; }
+  .node-text   { font-size: 11px; fill: #0B1B36; text-anchor: middle; }
+  .node-text.b { font-weight: 700; }
+  .edge       { stroke: #0B1B36; stroke-width: 1.4; fill: none; }
+  .edge-label { font-size: 10px; fill: #0B1B36; text-anchor: middle; font-weight: 600; }
+  .edge-label.go   { fill: #166534; }
+  .edge-label.stop { fill: #991B1B; }
+
+  .section-divider { height: 1px; background: linear-gradient(90deg, transparent, #CBD5E1, transparent); margin: 48px 0; }
+
+  @page { size: A4; margin: 12mm 10mm; }
+  @media print {
+    body { background: #fff; }
+    .page { padding: 0; max-width: none; }
+    .cover { page-break-after: always; min-height: 230mm; display: flex; align-items: center; padding: 40mm 20mm; }
+    .cover-title { font-size: 44pt; }
+    .diagram-wrap { page-break-inside: avoid; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Carátula -->
+<section class="cover">
+  <div class="cover-inner">
+    <div class="brand-mark">
+      <div class="brand-glyph">I</div>
+      <div class="brand-wordmark">
+        <span class="name">Inted</span>
+        <span class="eirl">E · I · R · L</span>
+      </div>
+    </div>
+    <div class="cover-rule"></div>
+    <h1 class="cover-title">Diagramas de Procesos<br><em>Flujos internos del sistema</em></h1>
+    <p class="cover-sub">Algoritmos operativos por rol</p>
+    <dl class="cover-meta">
+      <div><dt>Versión</dt><dd><span class="cover-version">v1.0</span></dd></div>
+      <div><dt>Alcance</dt><dd>Jefe de Obra · Logística · Almacenero</dd></div>
+    </dl>
+  </div>
+</section>
+
+<div class="page">
+
+  <!-- Intro -->
+  <div class="intro">
+    <h2 style="margin-top:0">Lectura de los diagramas</h2>
+    <p>Cada diagrama describe el flujo que hace una persona (o el sistema) desde que entra a la pantalla hasta que termina el proceso. Se lee de arriba hacia abajo siguiendo las flechas. Los rombos son <strong>decisiones</strong>: cada salida está etiquetada con la respuesta (Sí, No, o la condición concreta).</p>
+  </div>
+
+  <h2 style="margin-top:28px"><span class="lede">Convenciones</span>Símbolos</h2>
+
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-sym">
+        <svg viewBox="0 0 46 32"><rect x="2" y="2" width="42" height="28" rx="14" fill="#0F172A"/><text x="23" y="21" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Inicio</text></svg>
+      </div>
+      <div class="legend-label"><b>Inicio / Fin</b>Óvalo negro con el nombre del evento disparador.</div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-sym">
+        <svg viewBox="0 0 46 32"><rect x="2" y="4" width="42" height="24" rx="4" fill="#DBEAFE" stroke="#2563EB"/><text x="23" y="21" text-anchor="middle" font-size="10">Acción</text></svg>
+      </div>
+      <div class="legend-label"><b>Proceso</b>Rectángulo azul: una acción concreta que hace la persona o el sistema.</div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-sym">
+        <svg viewBox="0 0 46 32"><polygon points="23,2 44,16 23,30 2,16" fill="#FEF3C7" stroke="#CA8A04"/></svg>
+      </div>
+      <div class="legend-label"><b>Decisión</b>Rombo amarillo: una condición. Las flechas de salida indican la respuesta.</div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-sym">
+        <svg viewBox="0 0 46 32"><rect x="2" y="4" width="42" height="24" rx="4" fill="#DCFCE7" stroke="#16A34A"/><text x="23" y="21" text-anchor="middle" font-size="10">OK</text></svg>
+      </div>
+      <div class="legend-label"><b>Resultado esperado</b>Verde: la operación se concretó correctamente.</div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-sym">
+        <svg viewBox="0 0 46 32"><rect x="2" y="4" width="42" height="24" rx="4" fill="#FEE2E2" stroke="#DC2626"/><text x="23" y="21" text-anchor="middle" font-size="10">Stop</text></svg>
+      </div>
+      <div class="legend-label"><b>Bloqueo o anulación</b>Rojo: la operación se detiene o se revierte.</div>
+    </div>
+  </div>
+
+  <!-- Marcadores comunes de flecha -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <marker id="arrow" viewBox="0 -5 10 10" refX="9" refY="0" markerWidth="8" markerHeight="8" orient="auto">
+        <path d="M0,-5L10,0L0,5" fill="#0B1B36"/>
+      </marker>
+    </defs>
+  </svg>
+
+  <div class="section-divider"></div>
+
+  <!-- ═════════════ JEFE DE OBRA ═════════════ -->
+  <h2><span class="lede">Diagrama 1</span>Jefe de Obra</h2>
+  <p><span class="role-chip jo">Rol Jefe de Obra</span></p>
+  <p>El Jefe de Obra decide qué se pide al almacén y qué solicitudes del Almacenero continúan hacia Logística. Son dos caminos paralelos: <b>crear su propio requerimiento</b> y <b>revisar la bandeja de entrada</b>.</p>
+
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 900 1180" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="a1" viewBox="0 -5 10 10" refX="9" refY="0" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M0,-5L10,0L0,5" fill="#0B1B36"/>
+        </marker>
+      </defs>
+
+      <!-- Inicio -->
+      <g class="node-start">
+        <rect x="370" y="20" width="160" height="40" rx="20"/>
+        <text x="450" y="45" class="node-text b" fill="#fff">Inicio de sesión</text>
+      </g>
+
+      <!-- Flecha -->
+      <path class="edge" d="M450,60 L450,100" marker-end="url(#a1)"/>
+
+      <!-- Seleccionar proyecto -->
+      <g>
+        <rect class="node-process" x="325" y="100" width="250" height="52" rx="6"/>
+        <text x="450" y="124" class="node-text b">Selecciona proyecto activo</text>
+        <text x="450" y="141" class="node-text">y entra al dashboard</text>
+      </g>
+
+      <!-- Bifurcación -->
+      <path class="edge" d="M450,152 L450,190" marker-end="url(#a1)"/>
+      <g>
+        <polygon class="node-decision" points="450,190 620,250 450,310 280,250"/>
+        <text x="450" y="245" class="node-text b">¿Qué necesita hacer?</text>
+        <text x="450" y="262" class="node-text">(puede hacer ambos)</text>
+      </g>
+
+      <!-- Rama A (izquierda): Crear REQ propio -->
+      <path class="edge" d="M280,250 L130,250 L130,330" marker-end="url(#a1)"/>
+      <text x="200" y="240" class="edge-label">Crear REQ propio</text>
+
+      <g>
+        <rect class="node-process" x="30" y="330" width="200" height="52" rx="6"/>
+        <text x="130" y="354" class="node-text b">Requerimientos → Nuevo</text>
+        <text x="130" y="370" class="node-text">Elige insumos + cantidad</text>
+      </g>
+
+      <path class="edge" d="M130,382 L130,420" marker-end="url(#a1)"/>
+      <g>
+        <rect class="node-process" x="30" y="420" width="200" height="40" rx="6"/>
+        <text x="130" y="445" class="node-text">Agrega líneas con buscador</text>
+      </g>
+
+      <path class="edge" d="M130,460 L130,495" marker-end="url(#a1)"/>
+      <g>
+        <polygon class="node-decision" points="130,495 260,545 130,595 0,545"/>
+        <text x="130" y="542" class="node-text b">¿Enviar ya?</text>
+      </g>
+
+      <!-- No: borrador -->
+      <path class="edge" d="M0,545 L-10,545 Q-10,610 40,610 L95,610" marker-end="url(#a1)"/>
+      <text x="40" y="580" class="edge-label">No</text>
+      <g>
+        <rect class="node-process" x="95" y="590" width="150" height="40" rx="6"/>
+        <text x="170" y="615" class="node-text">Guardar borrador</text>
+      </g>
+      <path class="edge" d="M170,630 L170,665" marker-end="url(#a1)"/>
+      <g>
+        <rect x="100" y="665" width="140" height="36" rx="4" fill="#E2E8F0" stroke="#64748B"/>
+        <text x="170" y="688" class="node-text b" fill="#475569">BORRADOR</text>
+      </g>
+
+      <!-- Sí: envía -->
+      <path class="edge" d="M130,595 L130,665" marker-end="url(#a1)"/>
+      <text x="155" y="620" class="edge-label go">Sí</text>
+      <g>
+        <rect x="35" y="720" width="190" height="36" rx="4" fill="#DBEAFE" stroke="#2563EB"/>
+        <text x="130" y="743" class="node-text b" fill="#1D4ED8">ENVIADO → a Logística</text>
+      </g>
+      <path class="edge" d="M130,700 L130,720" marker-end="url(#a1)"/>
+
+      <!-- Rama B (derecha): Bandeja -->
+      <path class="edge" d="M620,250 L770,250 L770,330" marker-end="url(#a1)"/>
+      <text x="695" y="240" class="edge-label">Revisar bandeja</text>
+
+      <g>
+        <rect class="node-process" x="670" y="330" width="200" height="52" rx="6"/>
+        <text x="770" y="354" class="node-text b">Bandeja de entrada</text>
+        <text x="770" y="370" class="node-text">Lista solicitudes del Alm.</text>
+      </g>
+
+      <path class="edge" d="M770,382 L770,420" marker-end="url(#a1)"/>
+      <g>
+        <polygon class="node-decision" points="770,420 900,470 770,520 640,470"/>
+        <text x="770" y="465" class="node-text b">¿Hay SOLICITADO</text>
+        <text x="770" y="482" class="node-text b">pendiente?</text>
+      </g>
+
+      <!-- No -->
+      <path class="edge" d="M900,470 L920,470 L920,560 L870,560" marker-end="url(#a1)"/>
+      <text x="920" y="520" class="edge-label">No</text>
+      <g>
+        <rect class="node-process" x="690" y="540" width="180" height="40" rx="6"/>
+        <text x="780" y="565" class="node-text">Nada que hacer aquí</text>
+      </g>
+
+      <!-- Sí -->
+      <path class="edge" d="M770,520 L770,580" marker-end="url(#a1)"/>
+      <text x="795" y="548" class="edge-label go">Sí</text>
+      <g>
+        <rect class="node-process" x="665" y="580" width="210" height="52" rx="6"/>
+        <text x="770" y="604" class="node-text b">Abrir solicitud</text>
+        <text x="770" y="621" class="node-text">Ajustar insumos y cantidades</text>
+      </g>
+
+      <path class="edge" d="M770,632 L770,665" marker-end="url(#a1)"/>
+      <g>
+        <polygon class="node-decision" points="770,665 900,715 770,765 640,715"/>
+        <text x="770" y="710" class="node-text b">¿Aprobar?</text>
+      </g>
+
+      <!-- No: queda SOLICITADO -->
+      <path class="edge" d="M640,715 L600,715 L600,795 L670,795" marker-end="url(#a1)"/>
+      <text x="610" y="750" class="edge-label stop">No</text>
+      <g>
+        <rect x="670" y="775" width="200" height="40" rx="4" fill="#F3E8FF" stroke="#7E22CE"/>
+        <text x="770" y="800" class="node-text b" fill="#6B21A8">Queda SOLICITADO</text>
+      </g>
+
+      <!-- Sí: envía -->
+      <path class="edge" d="M770,765 L770,820" marker-end="url(#a1)"/>
+      <text x="795" y="788" class="edge-label go">Sí</text>
+      <g>
+        <rect x="670" y="820" width="200" height="40" rx="4" fill="#DBEAFE" stroke="#2563EB"/>
+        <text x="770" y="843" class="node-text b" fill="#1D4ED8">ENVIADO → a Logística</text>
+      </g>
+
+      <!-- Confluencia + nota -->
+      <path class="edge" d="M130,756 L130,900 L450,900 L770,900 L770,860" marker-end="url(#a1)" marker-start="url(#a1)"/>
+      <g>
+        <rect class="node-end" x="340" y="920" width="220" height="42" rx="21"/>
+        <text x="450" y="946" class="node-text b" fill="#fff">A la bandeja de Logística</text>
+      </g>
+      <path class="edge" d="M450,900 L450,920" marker-end="url(#a1)"/>
+
+      <!-- Nota lateral -->
+      <g>
+        <rect x="20" y="990" width="860" height="80" rx="8" fill="#FEF3C7" stroke="#CA8A04"/>
+        <text x="40" y="1014" font-size="11" font-weight="700" fill="#92400E">Reglas de dominio</text>
+        <text x="40" y="1034" font-size="10.5" fill="#92400E">• No puedes pedir más de lo que indica STOCK EN OBRA (cupo del presupuesto).</text>
+        <text x="40" y="1050" font-size="10.5" fill="#92400E">• El JO tiene poder total sobre la solicitud del Almacenero: puede cambiar cantidades, agregar o quitar insumos antes de aprobar.</text>
+        <text x="40" y="1066" font-size="10.5" fill="#92400E">• No existe "rechazar" para solicitudes del Almacenero: si no apruebas, la solicitud queda en SOLICITADO.</text>
+      </g>
+
+    </svg>
+    <p class="diagram-note">Figura 1 · Flujo operativo del Jefe de Obra.</p>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- ═════════════ LOGÍSTICA ═════════════ -->
+  <h2><span class="lede">Diagrama 2</span>Logística</h2>
+  <p><span class="role-chip log">Rol Logística</span></p>
+  <p>Logística recibe los requerimientos ENVIADO desde el Jefe de Obra (o desde la cadena Almacenero → JO) y los lleva hasta la Guía de Remisión que viaja al almacén. El camino es: <b>Revisar → Aprobar → Cotizar → Orden de Compra → Guía</b>.</p>
+
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 900 1260" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="a2" viewBox="0 -5 10 10" refX="9" refY="0" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M0,-5L10,0L0,5" fill="#0B1B36"/>
+        </marker>
+      </defs>
+
+      <!-- Inicio -->
+      <g>
+        <rect class="node-start" x="330" y="20" width="240" height="42" rx="21"/>
+        <text x="450" y="46" class="node-text b" fill="#fff">REQ ENVIADO llega a bandeja</text>
+      </g>
+
+      <path class="edge" d="M450,62 L450,100" marker-end="url(#a2)"/>
+
+      <!-- Abrir "Por atender" -->
+      <g>
+        <rect class="node-process" x="315" y="100" width="270" height="52" rx="6"/>
+        <text x="450" y="124" class="node-text b">Requerimientos → Por atender</text>
+        <text x="450" y="141" class="node-text">Abrir el REQ seleccionado</text>
+      </g>
+
+      <path class="edge" d="M450,152 L450,185" marker-end="url(#a2)"/>
+
+      <!-- Revisar -->
+      <g>
+        <rect class="node-process" x="305" y="185" width="290" height="52" rx="6"/>
+        <text x="450" y="209" class="node-text b">Revisar línea por línea</text>
+        <text x="450" y="226" class="node-text">Ajustar cantidad_aprobada si hace falta</text>
+      </g>
+
+      <path class="edge" d="M450,237 L450,275" marker-end="url(#a2)"/>
+
+      <!-- Decisión: aprobar o anular -->
+      <g>
+        <polygon class="node-decision" points="450,275 620,345 450,415 280,345"/>
+        <text x="450" y="340" class="node-text b">¿Aprobar el REQ?</text>
+      </g>
+
+      <!-- No: anular -->
+      <path class="edge" d="M280,345 L130,345 L130,430" marker-end="url(#a2)"/>
+      <text x="210" y="335" class="edge-label stop">No / Anular</text>
+      <g>
+        <rect x="40" y="430" width="180" height="40" rx="4" fill="#FEE2E2" stroke="#DC2626"/>
+        <text x="130" y="453" class="node-text b" fill="#991B1B">ANULADO</text>
+      </g>
+
+      <!-- Sí -->
+      <path class="edge" d="M450,415 L450,450" marker-end="url(#a2)"/>
+      <text x="475" y="440" class="edge-label go">Sí</text>
+      <g>
+        <rect x="355" y="450" width="190" height="40" rx="4" fill="#DCFCE7" stroke="#16A34A"/>
+        <text x="450" y="473" class="node-text b" fill="#166534">APROBADO</text>
+      </g>
+
+      <path class="edge" d="M450,490 L450,525" marker-end="url(#a2)"/>
+
+      <!-- Crear cotización -->
+      <g>
+        <rect class="node-process" x="305" y="525" width="290" height="52" rx="6"/>
+        <text x="450" y="549" class="node-text b">Crear cotización desde el REQ</text>
+        <text x="450" y="566" class="node-text">Elegir proveedor + items</text>
+      </g>
+
+      <path class="edge" d="M450,577 L450,610" marker-end="url(#a2)"/>
+
+      <g>
+        <rect class="node-process" x="305" y="610" width="290" height="52" rx="6"/>
+        <text x="450" y="634" class="node-text b">Ingresar precios unitarios</text>
+        <text x="450" y="651" class="node-text">Validar saldo cotizable</text>
+      </g>
+
+      <path class="edge" d="M450,662 L450,695" marker-end="url(#a2)"/>
+
+      <!-- Decisión cotización -->
+      <g>
+        <polygon class="node-decision" points="450,695 640,770 450,845 260,770"/>
+        <text x="450" y="760" class="node-text b">¿Aprobar cotización?</text>
+        <text x="450" y="778" class="node-text">(precio &gt; 0 obligatorio)</text>
+      </g>
+
+      <!-- Rechazar -->
+      <path class="edge" d="M260,770 L120,770 L120,850" marker-end="url(#a2)"/>
+      <text x="190" y="760" class="edge-label stop">Rechazar</text>
+      <g>
+        <rect class="node-process" x="30" y="850" width="180" height="40" rx="6"/>
+        <text x="120" y="875" class="node-text">Libera saldo cotizable</text>
+      </g>
+      <path class="edge" d="M120,890 L120,925" marker-end="url(#a2)"/>
+      <g>
+        <rect x="40" y="925" width="160" height="36" rx="4" fill="#FEE2E2" stroke="#DC2626"/>
+        <text x="120" y="948" class="node-text b" fill="#991B1B">RECHAZADA</text>
+      </g>
+
+      <!-- Aprobar -->
+      <path class="edge" d="M450,845 L450,880" marker-end="url(#a2)"/>
+      <text x="475" y="870" class="edge-label go">Aprobar</text>
+      <g>
+        <rect x="350" y="880" width="200" height="40" rx="4" fill="#DCFCE7" stroke="#16A34A"/>
+        <text x="450" y="903" class="node-text b" fill="#166534">Cotización APROBADA</text>
+      </g>
+
+      <path class="edge" d="M450,920 L450,955" marker-end="url(#a2)"/>
+
+      <!-- Decisión loop cotizaciones -->
+      <g>
+        <polygon class="node-decision" points="450,955 640,1015 450,1075 260,1015"/>
+        <text x="450" y="1010" class="node-text b">¿Falta cotizar</text>
+        <text x="450" y="1027" class="node-text b">más saldo del REQ?</text>
+      </g>
+
+      <!-- Sí: loop arriba -->
+      <path class="edge" d="M260,1015 L180,1015 L180,1200 L680,1200 L680,560" marker-end="url(#a2)"/>
+      <text x="220" y="1005" class="edge-label">Sí</text>
+
+      <!-- No: continúa -->
+      <path class="edge" d="M450,1075 L450,1110" marker-end="url(#a2)"/>
+      <text x="475" y="1100" class="edge-label go">No</text>
+      <g>
+        <rect x="340" y="1110" width="220" height="40" rx="4" fill="#EDE9FE" stroke="#6D28D9"/>
+        <text x="450" y="1133" class="node-text b" fill="#5B21B6">REQ → COTIZADO</text>
+      </g>
+
+      <path class="edge" d="M450,1150 L450,1190" marker-end="url(#a2)"/>
+
+      <!-- Siguiente: generar OC + Guía (va al próximo diagrama) -->
+      <g>
+        <rect class="node-end" x="305" y="1200" width="290" height="42" rx="21"/>
+        <text x="450" y="1226" class="node-text b" fill="#fff">Continúa → Orden de Compra + Guía</text>
+      </g>
+    </svg>
+    <p class="diagram-note">Figura 2a · Flujo de aprobación y cotización en Logística.</p>
+  </div>
+
+  <h3>Continuación: Orden de Compra y Guía de Remisión</h3>
+
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 900 820" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="a2b" viewBox="0 -5 10 10" refX="9" refY="0" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M0,-5L10,0L0,5" fill="#0B1B36"/>
+        </marker>
+      </defs>
+
+      <g>
+        <rect class="node-start" x="300" y="20" width="300" height="42" rx="21"/>
+        <text x="450" y="46" class="node-text b" fill="#fff">REQ COTIZADO · listo para despachar</text>
+      </g>
+
+      <path class="edge" d="M450,62 L450,100" marker-end="url(#a2b)"/>
+
+      <!-- Opcional: crear OC -->
+      <g>
+        <rect class="node-process" x="270" y="100" width="360" height="52" rx="6"/>
+        <text x="450" y="124" class="node-text b">Compras → Nueva OC (opcional)</text>
+        <text x="450" y="141" class="node-text">Proveedor · fecha entrega · tipo pago · items</text>
+      </g>
+
+      <path class="edge" d="M450,152 L450,185" marker-end="url(#a2b)"/>
+
+      <g>
+        <rect class="node-process" x="285" y="185" width="330" height="52" rx="6"/>
+        <text x="450" y="209" class="node-text b">Valida saldo comprable por insumo</text>
+        <text x="450" y="226" class="node-text">cantidad ≤ aprobada − ya comprada</text>
+      </g>
+
+      <path class="edge" d="M450,237 L450,275" marker-end="url(#a2b)"/>
+
+      <g>
+        <polygon class="node-decision" points="450,275 630,335 450,395 270,335"/>
+        <text x="450" y="330" class="node-text b">¿Saldo OK?</text>
+      </g>
+
+      <!-- No: bloqueo -->
+      <path class="edge" d="M270,335 L150,335 L150,430" marker-end="url(#a2b)"/>
+      <text x="200" y="325" class="edge-label stop">No</text>
+      <g>
+        <rect x="60" y="430" width="180" height="46" rx="4" fill="#FEE2E2" stroke="#DC2626"/>
+        <text x="150" y="453" class="node-text b" fill="#991B1B">Error de saldo</text>
+        <text x="150" y="468" class="node-text" fill="#991B1B">No se puede crear la OC</text>
+      </g>
+
+      <!-- Sí -->
+      <path class="edge" d="M450,395 L450,435" marker-end="url(#a2b)"/>
+      <text x="475" y="425" class="edge-label go">Sí</text>
+      <g>
+        <rect x="320" y="435" width="260" height="46" rx="4" fill="#DCFCE7" stroke="#16A34A"/>
+        <text x="450" y="458" class="node-text b" fill="#166534">OC creada</text>
+        <text x="450" y="473" class="node-text" fill="#166534">OCnnnnn-YYYY</text>
+      </g>
+
+      <path class="edge" d="M450,481 L450,520" marker-end="url(#a2b)"/>
+
+      <!-- Generar guía -->
+      <g>
+        <rect class="node-process" x="265" y="520" width="370" height="52" rx="6"/>
+        <text x="450" y="544" class="node-text b">Guías → Nueva Guía de Remisión</text>
+        <text x="450" y="561" class="node-text">Transportista · placa · conductor · cotizaciones aprobadas</text>
+      </g>
+
+      <path class="edge" d="M450,572 L450,610" marker-end="url(#a2b)"/>
+
+      <g>
+        <rect class="node-process" x="265" y="610" width="370" height="60" rx="6"/>
+        <text x="450" y="635" class="node-text b">El sistema:</text>
+        <text x="450" y="650" class="node-text">• Descuenta cupo del presupuesto por ítem</text>
+        <text x="450" y="664" class="node-text">• Guía queda en EN_TRANSITO</text>
+      </g>
+
+      <path class="edge" d="M450,670 L450,710" marker-end="url(#a2b)"/>
+
+      <g>
+        <rect class="node-end" x="285" y="710" width="330" height="42" rx="21"/>
+        <text x="450" y="736" class="node-text b" fill="#fff">Guía viaja al Almacén</text>
+      </g>
+
+      <!-- Nota -->
+      <g>
+        <rect x="20" y="770" width="860" height="40" rx="8" fill="#FEF3C7" stroke="#CA8A04"/>
+        <text x="40" y="794" font-size="10.5" fill="#92400E">Una cotización aprobada solo puede estar en UNA guía activa. Si se anula la guía, el stock se devuelve y la cotización queda disponible otra vez.</text>
+      </g>
+    </svg>
+    <p class="diagram-note">Figura 2b · Alta de Orden de Compra y emisión de Guía de Remisión.</p>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- ═════════════ ALMACENERO ═════════════ -->
+  <h2><span class="lede">Diagrama 3</span>Almacenero</h2>
+  <p><span class="role-chip alm">Rol Almacenero</span></p>
+  <p>El Almacenero tiene tres caminos independientes: <b>recepcionar guías</b> que llegan de Logística (sube el stock físico), <b>registrar atenciones</b> que despachan material (baja el stock) y <b>solicitar al Jefe de Obra</b> cuando necesita reabastecerse.</p>
+
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 900 1240" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="a3" viewBox="0 -5 10 10" refX="9" refY="0" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M0,-5L10,0L0,5" fill="#0B1B36"/>
+        </marker>
+      </defs>
+
+      <!-- Inicio -->
+      <g>
+        <rect class="node-start" x="340" y="20" width="220" height="42" rx="21"/>
+        <text x="450" y="46" class="node-text b" fill="#fff">Dashboard del Almacenero</text>
+      </g>
+
+      <path class="edge" d="M450,62 L450,100" marker-end="url(#a3)"/>
+      <g>
+        <polygon class="node-decision" points="450,100 660,170 450,240 240,170"/>
+        <text x="450" y="165" class="node-text b">¿Qué acción toma?</text>
+      </g>
+
+      <!-- Rama A: RECEPCIÓN DE GUÍA -->
+      <path class="edge" d="M240,170 L80,170 L80,250" marker-end="url(#a3)"/>
+      <text x="155" y="160" class="edge-label">Recepcionar guía</text>
+      <text x="70" y="235" font-size="10.5" font-weight="700" fill="#D97706">A · ENTRADA</text>
+
+      <g>
+        <rect class="node-process" x="15" y="260" width="200" height="52" rx="6"/>
+        <text x="115" y="284" class="node-text b">Almacén → Guías</text>
+        <text x="115" y="301" class="node-text">Marca vista_por_almacen=true</text>
+      </g>
+
+      <path class="edge" d="M115,312 L115,345" marker-end="url(#a3)"/>
+      <g>
+        <rect class="node-process" x="15" y="345" width="200" height="40" rx="6"/>
+        <text x="115" y="370" class="node-text">Abre "Registrar guía"</text>
+      </g>
+
+      <path class="edge" d="M115,385 L115,420" marker-end="url(#a3)"/>
+      <g>
+        <polygon class="node-decision" points="115,420 235,490 115,560 -5,490"/>
+        <text x="115" y="485" class="node-text b">Por cada ítem:</text>
+        <text x="115" y="502" class="node-text b">cantidad vs guía</text>
+      </g>
+
+      <!-- Igual -->
+      <path class="edge" d="M115,560 L115,600" marker-end="url(#a3)"/>
+      <text x="155" y="580" class="edge-label go">=</text>
+      <g>
+        <rect x="35" y="600" width="160" height="36" rx="4" fill="#DCFCE7" stroke="#16A34A"/>
+        <text x="115" y="623" class="node-text" fill="#166534">Aplica tal cual</text>
+      </g>
+
+      <!-- Mayor: bloquea -->
+      <path class="edge" d="M235,490 L265,490" marker-end="url(#a3)"/>
+      <text x="270" y="482" class="edge-label stop" style="text-anchor:start">&gt;</text>
+      <g>
+        <rect x="265" y="470" width="130" height="40" rx="4" fill="#FEE2E2" stroke="#DC2626"/>
+        <text x="330" y="494" class="node-text b" fill="#991B1B">Bloqueado</text>
+      </g>
+
+      <!-- Menor: justifica -->
+      <path class="edge" d="M-5,490 L-30,490 L-30,660 L35,660" marker-end="url(#a3)"/>
+      <text x="-30" y="582" class="edge-label" style="text-anchor:start">&lt;</text>
+      <g>
+        <rect x="35" y="640" width="190" height="52" rx="4" fill="#FEF3C7" stroke="#CA8A04"/>
+        <text x="130" y="664" class="node-text b" fill="#92400E">Justificación obligatoria</text>
+        <text x="130" y="681" class="node-text" fill="#92400E">(motivo del faltante)</text>
+      </g>
+
+      <!-- Confluencia -->
+      <path class="edge" d="M115,636 L115,710" marker-end="url(#a3)"/>
+      <path class="edge" d="M130,692 L130,710" marker-end="url(#a3)"/>
+      <g>
+        <rect class="node-process" x="15" y="710" width="200" height="40" rx="6"/>
+        <text x="115" y="735" class="node-text">Confirmar ingreso</text>
+      </g>
+
+      <path class="edge" d="M115,750 L115,785" marker-end="url(#a3)"/>
+      <g>
+        <rect x="25" y="785" width="180" height="40" rx="4" fill="#DCFCE7" stroke="#16A34A"/>
+        <text x="115" y="808" class="node-text b" fill="#166534">Guía → ENTREGADO</text>
+      </g>
+
+      <path class="edge" d="M115,825 L115,860" marker-end="url(#a3)"/>
+      <g>
+        <rect x="25" y="860" width="180" height="40" rx="4" fill="#DCFCE7" stroke="#16A34A"/>
+        <text x="115" y="884" class="node-text b" fill="#166534">Stock físico SUBE</text>
+      </g>
+
+      <!-- Rama B: NUEVA ATENCIÓN -->
+      <path class="edge" d="M450,240 L450,265" marker-end="url(#a3)"/>
+      <text x="470" y="258" class="edge-label">Despachar</text>
+      <text x="440" y="235" font-size="10.5" font-weight="700" fill="#D97706">B · SALIDA</text>
+
+      <g>
+        <rect class="node-process" x="350" y="265" width="200" height="52" rx="6"/>
+        <text x="450" y="289" class="node-text b">Salidas → Nueva atención</text>
+        <text x="450" y="306" class="node-text">(solo insumos con stock)</text>
+      </g>
+
+      <path class="edge" d="M450,317 L450,350" marker-end="url(#a3)"/>
+      <g>
+        <rect class="node-process" x="350" y="350" width="200" height="52" rx="6"/>
+        <text x="450" y="374" class="node-text b">Elige materiales</text>
+        <text x="450" y="391" class="node-text">cantidad ≤ stock almacén</text>
+      </g>
+
+      <path class="edge" d="M450,402 L450,435" marker-end="url(#a3)"/>
+      <g>
+        <rect class="node-process" x="350" y="435" width="200" height="52" rx="6"/>
+        <text x="450" y="459" class="node-text b">Elige trabajador</text>
+        <text x="450" y="476" class="node-text">(integrante de cuadrilla)</text>
+      </g>
+
+      <path class="edge" d="M450,487 L450,520" marker-end="url(#a3)"/>
+      <g>
+        <polygon class="node-decision" points="450,520 580,580 450,640 320,580"/>
+        <text x="450" y="575" class="node-text b">¿cant ≤ stock?</text>
+      </g>
+
+      <path class="edge" d="M320,580 L270,580 L270,660 L350,660" marker-end="url(#a3)"/>
+      <text x="265" y="620" class="edge-label stop">No</text>
+      <g>
+        <rect x="350" y="640" width="200" height="40" rx="4" fill="#FEE2E2" stroke="#DC2626"/>
+        <text x="450" y="663" class="node-text b" fill="#991B1B">Bloqueado</text>
+      </g>
+
+      <path class="edge" d="M450,640 L450,700" marker-end="url(#a3)"/>
+      <text x="475" y="690" class="edge-label go">Sí</text>
+      <g>
+        <rect class="node-process" x="350" y="700" width="200" height="40" rx="6"/>
+        <text x="450" y="725" class="node-text">Registrar atención</text>
+      </g>
+
+      <path class="edge" d="M450,740 L450,775" marker-end="url(#a3)"/>
+      <g>
+        <rect x="360" y="775" width="180" height="40" rx="4" fill="#FEF3C7" stroke="#CA8A04"/>
+        <text x="450" y="799" class="node-text b" fill="#92400E">Stock físico BAJA</text>
+      </g>
+
+      <!-- Rama C: SOLICITAR -->
+      <path class="edge" d="M660,170 L820,170 L820,250" marker-end="url(#a3)"/>
+      <text x="745" y="160" class="edge-label">Solicitar material</text>
+      <text x="800" y="235" font-size="10.5" font-weight="700" fill="#D97706">C · SOLICITUD</text>
+
+      <g>
+        <rect class="node-process" x="690" y="260" width="200" height="52" rx="6"/>
+        <text x="790" y="284" class="node-text b">Nueva solicitud</text>
+        <text x="790" y="301" class="node-text">(formulario atómico)</text>
+      </g>
+
+      <path class="edge" d="M790,312 L790,345" marker-end="url(#a3)"/>
+      <g>
+        <rect class="node-process" x="690" y="345" width="200" height="40" rx="6"/>
+        <text x="790" y="370" class="node-text">Agrega insumos</text>
+      </g>
+
+      <path class="edge" d="M790,385 L790,420" marker-end="url(#a3)"/>
+      <g>
+        <rect class="node-process" x="690" y="420" width="200" height="40" rx="6"/>
+        <text x="790" y="445" class="node-text b">Solicitar al Jefe de Obra</text>
+      </g>
+
+      <path class="edge" d="M790,460 L790,500" marker-end="url(#a3)"/>
+      <g>
+        <rect x="700" y="500" width="180" height="40" rx="4" fill="#F3E8FF" stroke="#7E22CE"/>
+        <text x="790" y="523" class="node-text b" fill="#6B21A8">REQA → SOLICITADO</text>
+      </g>
+
+      <path class="edge" d="M790,540 L790,580" marker-end="url(#a3)"/>
+      <g>
+        <rect class="node-end" x="690" y="580" width="200" height="42" rx="21"/>
+        <text x="790" y="606" class="node-text b" fill="#fff">Va al JO</text>
+      </g>
+
+      <!-- Nota -->
+      <g>
+        <rect x="20" y="1020" width="860" height="200" rx="8" fill="#FEF3C7" stroke="#CA8A04"/>
+        <text x="40" y="1044" font-size="11" font-weight="700" fill="#92400E">Reglas de dominio del Almacenero</text>
+        <text x="40" y="1066" font-size="10.5" fill="#92400E">• Stock físico = Σ Entradas − Σ Salidas por insumo (se recalcula automáticamente con signals).</text>
+        <text x="40" y="1082" font-size="10.5" fill="#92400E">• El Almacenero NUNCA ve precios, costos ni subtotales (regla aplicada en toda la UI).</text>
+        <text x="40" y="1098" font-size="10.5" fill="#92400E">• El form de solicitud es ATÓMICO: se envía o se cancela, no existe "guardar borrador".</text>
+        <text x="40" y="1114" font-size="10.5" fill="#92400E">• La numeración de solicitudes del Almacenero es REQAnnn (independiente de REQnnn del JO).</text>
+        <text x="40" y="1130" font-size="10.5" fill="#92400E">• Las guías con estado ANULADO no aparecen en el panel del Almacenero.</text>
+        <text x="40" y="1146" font-size="10.5" fill="#92400E">• Al confirmar una recepción, el Almacenero no puede re-registrar la guía: ya quedó ENTREGADO.</text>
+        <text x="40" y="1166" font-size="10.5" fill="#92400E">• Las solicitudes del Almacenero NUNCA van directo a Logística; siempre pasan por la bandeja del</text>
+        <text x="40" y="1182" font-size="10.5" fill="#92400E">   Jefe de Obra, que decide si las aprueba (y las convierte en ENVIADO).</text>
+      </g>
+
+    </svg>
+    <p class="diagram-note">Figura 3 · Tres caminos del Almacenero: recepción, salida y solicitud.</p>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- ═════════════ CICLO COMPLETO ═════════════ -->
+  <h2><span class="lede">Diagrama 4</span>Ciclo completo del material</h2>
+  <p>Vista global de cómo un material recorre el sistema desde que se pide hasta que llega al frente. Los tres roles se conectan secuencialmente.</p>
+
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 900 680" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="a4" viewBox="0 -5 10 10" refX="9" refY="0" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M0,-5L10,0L0,5" fill="#0B1B36"/>
+        </marker>
+      </defs>
+
+      <!-- Carriles (swim-lanes) -->
+      <g opacity="0.08">
+        <rect x="0" y="40"  width="900" height="200" fill="#2563EB"/>
+        <rect x="0" y="240" width="900" height="200" fill="#7C3AED"/>
+        <rect x="0" y="440" width="900" height="200" fill="#D97706"/>
+      </g>
+      <text x="20" y="60" font-size="11" font-weight="700" fill="#1D4ED8">JEFE DE OBRA</text>
+      <text x="20" y="260" font-size="11" font-weight="700" fill="#6D28D9">LOGÍSTICA</text>
+      <text x="20" y="460" font-size="11" font-weight="700" fill="#B45309">ALMACENERO</text>
+
+      <!-- JO -->
+      <g>
+        <rect class="node-process" x="150" y="80" width="170" height="52" rx="6"/>
+        <text x="235" y="104" class="node-text b">Crea REQ</text>
+        <text x="235" y="121" class="node-text">o aprueba solicitud</text>
+      </g>
+      <path class="edge" d="M320,106 L400,106" marker-end="url(#a4)"/>
+      <g>
+        <rect x="400" y="86" width="140" height="40" rx="4" fill="#DBEAFE" stroke="#2563EB"/>
+        <text x="470" y="110" class="node-text b" fill="#1D4ED8">ENVIADO</text>
+      </g>
+
+      <!-- Transición a Logística -->
+      <path class="edge" d="M470,126 L470,280" marker-end="url(#a4)"/>
+      <text x="485" y="200" class="edge-label">Baja a bandeja</text>
+
+      <!-- LOGÍSTICA -->
+      <g>
+        <rect class="node-process" x="150" y="280" width="180" height="52" rx="6"/>
+        <text x="240" y="304" class="node-text b">Aprobar REQ</text>
+        <text x="240" y="321" class="node-text">Ajustar cantidades</text>
+      </g>
+      <path class="edge" d="M330,306 L380,306" marker-end="url(#a4)"/>
+      <g>
+        <rect class="node-process" x="380" y="280" width="170" height="52" rx="6"/>
+        <text x="465" y="304" class="node-text b">Cotizar con proveedor</text>
+        <text x="465" y="321" class="node-text">precio + cantidad</text>
+      </g>
+      <path class="edge" d="M550,306 L600,306" marker-end="url(#a4)"/>
+      <g>
+        <rect class="node-process" x="600" y="280" width="140" height="52" rx="6"/>
+        <text x="670" y="304" class="node-text b">OC</text>
+        <text x="670" y="321" class="node-text">(opcional)</text>
+      </g>
+      <path class="edge" d="M740,306 L780,306 L780,360 L300,360 L300,390" marker-end="url(#a4)"/>
+      <g>
+        <rect x="200" y="390" width="200" height="42" rx="4" fill="#EDE9FE" stroke="#6D28D9"/>
+        <text x="300" y="416" class="node-text b" fill="#5B21B6">Emite Guía de Remisión</text>
+      </g>
+
+      <!-- Transición a Almacén -->
+      <path class="edge" d="M300,432 L300,480" marker-end="url(#a4)"/>
+      <text x="320" y="462" class="edge-label">EN_TRANSITO</text>
+
+      <!-- ALMACENERO -->
+      <g>
+        <rect class="node-process" x="200" y="480" width="200" height="52" rx="6"/>
+        <text x="300" y="504" class="node-text b">Recibe guía</text>
+        <text x="300" y="521" class="node-text">Valida item por item</text>
+      </g>
+      <path class="edge" d="M400,506 L450,506" marker-end="url(#a4)"/>
+      <g>
+        <rect x="450" y="480" width="170" height="52" rx="4" fill="#DCFCE7" stroke="#16A34A"/>
+        <text x="535" y="504" class="node-text b" fill="#166534">Entrada creada</text>
+        <text x="535" y="521" class="node-text" fill="#166534">Guía → ENTREGADO</text>
+      </g>
+      <path class="edge" d="M620,506 L660,506" marker-end="url(#a4)"/>
+      <g>
+        <rect x="660" y="480" width="170" height="52" rx="4" fill="#DCFCE7" stroke="#16A34A"/>
+        <text x="745" y="504" class="node-text b" fill="#166534">Stock físico SUBE</text>
+      </g>
+
+      <!-- Nueva atención (bajar stock) -->
+      <path class="edge" d="M745,532 L745,580 L470,580 L470,610" marker-end="url(#a4)"/>
+      <g>
+        <rect x="370" y="610" width="200" height="42" rx="4" fill="#FEF3C7" stroke="#CA8A04"/>
+        <text x="470" y="636" class="node-text b" fill="#92400E">Nueva atención → Stock BAJA</text>
+      </g>
+    </svg>
+    <p class="diagram-note">Figura 4 · Visión swim-lane del ciclo del material.</p>
+  </div>
+
+  <h2><span class="lede">Anexo</span>Estados del requerimiento</h2>
+  <p>Las transiciones de estado del requerimiento, que gobiernan todo el flujo:</p>
+
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 900 480" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="a5" viewBox="0 -5 10 10" refX="9" refY="0" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M0,-5L10,0L0,5" fill="#0B1B36"/>
+        </marker>
+      </defs>
+
+      <!-- Fila 1 -->
+      <g>
+        <rect x="30" y="60" width="140" height="40" rx="4" fill="#E2E8F0" stroke="#64748B"/>
+        <text x="100" y="84" class="node-text b" fill="#475569">BORRADOR</text>
+      </g>
+      <g>
+        <rect x="230" y="60" width="140" height="40" rx="4" fill="#F3E8FF" stroke="#7E22CE"/>
+        <text x="300" y="84" class="node-text b" fill="#6B21A8">SOLICITADO</text>
+      </g>
+      <g>
+        <rect x="430" y="60" width="140" height="40" rx="4" fill="#DBEAFE" stroke="#2563EB"/>
+        <text x="500" y="84" class="node-text b" fill="#1D4ED8">ENVIADO</text>
+      </g>
+      <g>
+        <rect x="630" y="60" width="140" height="40" rx="4" fill="#FEF3C7" stroke="#CA8A04"/>
+        <text x="700" y="84" class="node-text b" fill="#92400E">EN_REVISION</text>
+      </g>
+
+      <!-- Flechas fila 1 -->
+      <path class="edge" d="M170,80 L230,80" marker-end="url(#a5)"/>
+      <path class="edge" d="M370,80 L430,80" marker-end="url(#a5)"/>
+      <path class="edge" d="M570,80 L630,80" marker-end="url(#a5)"/>
+      <text x="200" y="70" class="edge-label">(Alm)</text>
+      <text x="400" y="70" class="edge-label">aprueba JO</text>
+      <text x="600" y="70" class="edge-label">Logística abre</text>
+
+      <!-- Fila 2 -->
+      <g>
+        <rect x="230" y="200" width="140" height="40" rx="4" fill="#DCFCE7" stroke="#16A34A"/>
+        <text x="300" y="224" class="node-text b" fill="#166534">APROBADO</text>
+      </g>
+      <g>
+        <rect x="430" y="200" width="140" height="40" rx="4" fill="#EDE9FE" stroke="#6D28D9"/>
+        <text x="500" y="224" class="node-text b" fill="#5B21B6">COTIZADO</text>
+      </g>
+      <g>
+        <rect x="630" y="200" width="140" height="40" rx="4" fill="#FED7AA" stroke="#9A3412"/>
+        <text x="700" y="224" class="node-text b" fill="#7C2D12">PARCIAL</text>
+      </g>
+
+      <path class="edge" d="M700,100 L700,160 L300,160 L300,200" marker-end="url(#a5)"/>
+      <text x="480" y="150" class="edge-label">cantidades ajustadas</text>
+      <path class="edge" d="M370,220 L430,220" marker-end="url(#a5)"/>
+      <text x="400" y="213" class="edge-label">cotizada 100%</text>
+      <path class="edge" d="M570,220 L630,220" marker-end="url(#a5)"/>
+      <text x="600" y="213" class="edge-label">despacho parcial</text>
+
+      <!-- Fila 3 -->
+      <g>
+        <rect x="430" y="330" width="140" height="40" rx="4" fill="#CFFAFE" stroke="#155E75"/>
+        <text x="500" y="354" class="node-text b" fill="#0E4E64">ATENDIDO</text>
+      </g>
+      <g>
+        <rect x="630" y="330" width="140" height="40" rx="4" fill="#FEE2E2" stroke="#DC2626"/>
+        <text x="700" y="354" class="node-text b" fill="#991B1B">ANULADO</text>
+      </g>
+
+      <path class="edge" d="M500,240 L500,330" marker-end="url(#a5)"/>
+      <text x="520" y="290" class="edge-label">entrega total</text>
+      <path class="edge" d="M700,240 L700,330" marker-end="url(#a5)"/>
+      <text x="720" y="290" class="edge-label">entrega total</text>
+
+      <!-- Anular (cualquier estado activo → ANULADO) -->
+      <path class="edge" d="M300,100 L300,440 L700,440 L700,370" marker-end="url(#a5)" stroke-dasharray="5,3"/>
+      <text x="500" y="455" class="edge-label stop">Anulación desde cualquier estado activo</text>
+
+    </svg>
+    <p class="diagram-note">Figura 5 · Máquina de estados del requerimiento.</p>
+  </div>
+
+</div>
+
+</body>
+</html>

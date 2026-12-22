@@ -2,15 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
+import '../config/theme.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import '../services/storage.dart';
 
-/// Nuevo Requerimiento: cabecera + lista de ítems. Cada ítem busca el insumo
-/// contra la API y valida el saldo disponible en el momento de agregar.
+/// Formulario de Requerimiento: cabecera + lista de ítems.
+///
+/// Dos modos:
+///   - **Nuevo**: `requerimientoExistente` es null → POST crear.
+///   - **Editar borrador**: recibe el REQ → precarga campos y PATCH al guardar.
 class RequerimientoFormScreen extends StatefulWidget {
-  final Proyecto proyecto;
-  const RequerimientoFormScreen({super.key, required this.proyecto});
+  final Proyecto       proyecto;
+  final Requerimiento? requerimientoExistente;
+
+  const RequerimientoFormScreen({
+    super.key,
+    required this.proyecto,
+    this.requerimientoExistente,
+  });
+
   @override
   State<RequerimientoFormScreen> createState() => _RequerimientoFormScreenState();
 }
@@ -20,6 +31,29 @@ class _RequerimientoFormScreenState extends State<RequerimientoFormScreen> {
   final List<DetalleReq> _detalles = [];
   bool _guardando = false;
   String? _error;
+
+  /// `true` cuando el usuario es Jefe de Obra (= tiene
+  /// `puede_aprobar_requerimientos`). El Almacenero NO lo tiene.
+  /// Gobierna la UI:
+  ///   - JO: botón "Guardar borrador" + "Enviar a Logística".
+  ///   - Almacenero: solo "Solicitar al Jefe de Obra" (form atómico,
+  ///     sin borrador — ver REGLAS_NEGOCIO.md §10).
+  bool _esJefeObra = true;
+
+  bool get _esEdicion => widget.requerimientoExistente != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final req = widget.requerimientoExistente;
+    if (req != null) {
+      _observaciones.text = req.observaciones;
+      _detalles.addAll(req.detalles);
+    }
+    Storage.puede('puede_aprobar_requerimientos').then((v) {
+      if (mounted) setState(() => _esJefeObra = v);
+    });
+  }
 
   Future<void> _agregarItem() async {
     final insumo = await Navigator.push<Insumo>(context, MaterialPageRoute(
@@ -88,20 +122,50 @@ class _RequerimientoFormScreenState extends State<RequerimientoFormScreen> {
     try {
       final fullName = await Storage.getUserFull() ?? '';
       final rol      = await Storage.getUserRol() ?? '';
-      await ApiService.crearRequerimiento(
-        proyectoId:       widget.proyecto.id,
-        clientUuid:       const Uuid().v4(),
-        accion:           enviar ? 'enviar' : 'borrador',
-        fecha:            DateFormat('yyyy-MM-dd').format(DateTime.now()),
-        obra:             widget.proyecto.nombre,
-        solicitante:      fullName,
-        cargoSolicitante: rol,
-        sectorObra:       widget.proyecto.sector,
-        observaciones:    _observaciones.text,
-        detalles:         _detalles,
-      );
-      if (!mounted) return;
-      Navigator.pop(context, true);
+      final req      = widget.requerimientoExistente;
+      final fecha    = (req != null && req.fecha.isNotEmpty)
+          ? req.fecha
+          : DateFormat('yyyy-MM-dd').format(DateTime.now());
+
+      if (_esEdicion) {
+        // Las ediciones no se encolan (son sobre un REQ ya sincronizado); se
+        // envían online y punto.
+        await ApiService.actualizarRequerimiento(
+          id:               req!.id,
+          accion:           enviar ? 'enviar' : 'borrador',
+          fecha:            fecha,
+          obra:             widget.proyecto.nombre,
+          solicitante:      req.solicitante.isNotEmpty ? req.solicitante : fullName,
+          cargoSolicitante: rol,
+          sectorObra:       widget.proyecto.sector,
+          observaciones:    _observaciones.text,
+          detalles:         _detalles,
+        );
+        if (!mounted) return;
+        Navigator.pop(context, true);
+      } else {
+        final res = await ApiService.crearRequerimientoOffline(
+          proyectoId:       widget.proyecto.id,
+          clientUuid:       const Uuid().v4(),
+          accion:           enviar ? 'enviar' : 'borrador',
+          fecha:            fecha,
+          obra:             widget.proyecto.nombre,
+          solicitante:      fullName,
+          cargoSolicitante: rol,
+          sectorObra:       widget.proyecto.sector,
+          observaciones:    _observaciones.text,
+          detalles:         _detalles,
+        );
+        if (!mounted) return;
+        if (res == ResultadoSync.encolado) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Sin conexión — guardado en cola. '
+                'Se enviará cuando vuelva la red.'),
+            backgroundColor: Colors.orange,
+          ));
+        }
+        Navigator.pop(context, true);
+      }
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
@@ -112,7 +176,11 @@ class _RequerimientoFormScreenState extends State<RequerimientoFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Nuevo Requerimiento')),
+      appBar: AppBar(title: Text(
+        _esEdicion
+            ? 'Editar ${widget.requerimientoExistente!.numeroCompleto}'
+            : 'Nuevo Requerimiento',
+      )),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
@@ -179,14 +247,20 @@ class _RequerimientoFormScreenState extends State<RequerimientoFormScreen> {
             ),
           ],
           const SizedBox(height: 20),
+          // Jefe de Obra: "Guardar borrador" + "Enviar a Logística".
+          // Almacenero: form atómico → solo "Solicitar al Jefe de Obra"
+          // (REGLAS_NEGOCIO.md §10: no hay borrador, nace SOLICITADO y va
+          //  a la bandeja del JO, no a Logística).
           Row(children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: _guardando ? null : () => _enviar(enviar: false),
-                child: const Text('Guardar borrador'),
+            if (_esJefeObra) ...[
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _guardando ? null : () => _enviar(enviar: false),
+                  child: const Text('Guardar borrador'),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
+              const SizedBox(width: 12),
+            ],
             Expanded(
               child: FilledButton(
                 onPressed: _guardando ? null : () => _enviar(enviar: true),
@@ -195,7 +269,9 @@ class _RequerimientoFormScreenState extends State<RequerimientoFormScreen> {
                         height: 16, width: 16,
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
-                    : const Text('Enviar a Logística'),
+                    : Text(_esJefeObra
+                        ? 'Enviar a Logística'
+                        : 'Solicitar al Jefe de Obra'),
               ),
             ),
           ]),
@@ -238,10 +314,12 @@ class _BuscadorInsumosState extends State<_BuscadorInsumos> {
           autofocus: true,
           decoration: const InputDecoration(
             hintText: 'Buscar insumo...',
-            hintStyle: TextStyle(color: Colors.white54),
+            hintStyle: TextStyle(color: PolarisColors.disabled),
             border: InputBorder.none,
+            filled: false,
           ),
-          style: const TextStyle(color: Colors.white),
+          cursorColor: PolarisColors.text,
+          style: const TextStyle(color: PolarisColors.text, fontSize: 14),
           onChanged: _buscar,
         ),
       ),

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import '../services/storage.dart';
+import 'home_shell_screen.dart';
 import 'login_screen.dart';
-import 'requerimiento_list_screen.dart';
 
 class ProyectoSelectorScreen extends StatefulWidget {
   const ProyectoSelectorScreen({super.key});
@@ -14,11 +14,30 @@ class ProyectoSelectorScreen extends StatefulWidget {
 
 class _ProyectoSelectorScreenState extends State<ProyectoSelectorScreen> {
   late Future<List<Proyecto>> _future;
+  bool _redireccionando = false;
 
   @override
   void initState() {
     super.initState();
-    _future = ApiService.listarProyectos();
+    _future = _cargarYDecidir();
+  }
+
+  /// Carga los proyectos y, si el usuario solo tiene UNO (caso típico del
+  /// Jefe de Obra), salta directo al HomeShell sin mostrar la lista.
+  Future<List<Proyecto>> _cargarYDecidir() async {
+    final proyectos = await ApiService.listarProyectos();
+    await Storage.setTieneVariosProyectos(proyectos.length > 1);
+    if (!mounted) return proyectos;
+    if (proyectos.length == 1 && !_redireccionando) {
+      _redireccionando = true;
+      final p = proyectos.first;
+      await Storage.setProyecto(p.id, p.nombre);
+      if (!mounted) return proyectos;
+      Navigator.pushReplacement(context, MaterialPageRoute(
+        builder: (_) => HomeShellScreen(proyecto: p),
+      ));
+    }
+    return proyectos;
   }
 
   Future<void> _logout() async {
@@ -50,6 +69,10 @@ class _ProyectoSelectorScreenState extends State<ProyectoSelectorScreen> {
             ));
           }
           final proyectos = snap.data ?? [];
+          if (_redireccionando || proyectos.length == 1) {
+            // Mientras se dispara la navegación directa al home.
+            return const Center(child: CircularProgressIndicator());
+          }
           if (proyectos.isEmpty) {
             return const Center(child: Text('No tienes proyectos asignados.'));
           }
@@ -69,7 +92,7 @@ class _ProyectoSelectorScreenState extends State<ProyectoSelectorScreen> {
                     await Storage.setProyecto(p.id, p.nombre);
                     if (!mounted) return;
                     Navigator.push(context, MaterialPageRoute(
-                      builder: (_) => RequerimientoListScreen(proyecto: p),
+                      builder: (_) => HomeShellScreen(proyecto: p),
                     ));
                   },
                 ),

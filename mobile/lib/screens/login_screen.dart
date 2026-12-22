@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../config/theme.dart';
 import '../services/api_service.dart';
+import '../services/navegacion.dart';
 import '../services/storage.dart';
-import 'proyecto_selector_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,17 +15,18 @@ class _LoginScreenState extends State<LoginScreen> {
   final _user = TextEditingController();
   final _pass = TextEditingController();
   bool _loading = false;
+  bool _passVisible = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    // Si ya hay token, saltar directo al selector de proyecto.
+    // Si ya hay token, resolver a dónde ir (dashboard directo si hay 1 proyecto,
+    // selector si hay varios) consultando /me y /proyectos.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final t = await Storage.getToken();
       if (t != null && mounted) {
-        Navigator.pushReplacement(context,
-            MaterialPageRoute(builder: (_) => const ProyectoSelectorScreen()));
+        await irDespuesDeLogin(context);
       }
     });
   }
@@ -34,8 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await ApiService.login(_user.text.trim(), _pass.text);
       if (!mounted) return;
-      Navigator.pushReplacement(context,
-          MaterialPageRoute(builder: (_) => const ProyectoSelectorScreen()));
+      await irDespuesDeLogin(context);
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
@@ -56,11 +57,35 @@ class _LoginScreenState extends State<LoginScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.business, size: 72, color: Color(0xFF2563eb)),
+                  FutureBuilder<String>(
+                    future: Storage.getLogoUrl(),
+                    builder: (_, snap) {
+                      final url = snap.data ?? '';
+                      if (url.isEmpty) {
+                        return Icon(Icons.business, size: 72,
+                            color: colorPrimarioNotifier.value);
+                      }
+                      return SizedBox(
+                        height: 96, width: 96,
+                        child: Image.network(
+                          url, fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => Icon(
+                              Icons.business, size: 72,
+                              color: colorPrimarioNotifier.value),
+                        ),
+                      );
+                    },
+                  ),
                   const SizedBox(height: 16),
-                  const Text('S&S Gestión',
+                  FutureBuilder<String>(
+                    future: Storage.getRazonSocial(),
+                    builder: (_, snap) => Text(
+                      snap.data ?? 'Inted',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                      style: const TextStyle(fontSize: 22,
+                          fontWeight: FontWeight.bold),
+                    ),
+                  ),
                   const SizedBox(height: 32),
                   TextField(
                     controller: _user,
@@ -71,10 +96,22 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _pass,
-                    decoration: const InputDecoration(
-                        labelText: 'Contraseña', border: OutlineInputBorder()),
-                    obscureText: true,
+                    obscureText: !_passVisible,
                     onSubmitted: (_) => _submit(),
+                    decoration: InputDecoration(
+                      labelText: 'Contraseña',
+                      border: const OutlineInputBorder(),
+                      suffixIcon: IconButton(
+                        icon: Icon(_passVisible
+                            ? Icons.visibility_off
+                            : Icons.visibility),
+                        tooltip: _passVisible
+                            ? 'Ocultar contraseña'
+                            : 'Mostrar contraseña',
+                        onPressed: () =>
+                            setState(() => _passVisible = !_passVisible),
+                      ),
+                    ),
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 12),
