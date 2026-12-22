@@ -16,6 +16,10 @@ class SyncLog(models.Model):
         'requerimientos.Requerimiento', null=True, blank=True,
         on_delete=models.SET_NULL, related_name='sync_logs',
     )
+    registro_maquinaria = models.ForeignKey(
+        'maquinaria.RegistroMaquinaria', null=True, blank=True,
+        on_delete=models.SET_NULL, related_name='sync_logs',
+    )
     created_at    = models.DateTimeField(auto_now_add=True)
 
     class Meta:

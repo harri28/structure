@@ -307,14 +307,27 @@ def integrante_eliminar(request, pk):
 @requiere('puede_gestionar_maquinaria')
 @proyecto_visible
 def trabajador_crear(request, proyecto_id):
+    """Alta de personal. Responde JSON cuando la petición es AJAX (modal
+    flotante en la vista Cuadrilla); si no, renderiza la pantalla completa."""
+    from django.http import JsonResponse
     proyecto = get_object_or_404(Proyecto, pk=proyecto_id)
     form = TrabajadorForm(request.POST or None, request.FILES or None)
+    es_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
     if form.is_valid():
         trabajador = form.save(commit=False)
         trabajador.proyecto = proyecto
         trabajador.save()
+        if es_ajax:
+            return JsonResponse({
+                'ok': True,
+                'nombre': trabajador.nombre_completo(),
+                'redirect': f"{reverse('maquinaria:registro_lista', args=[proyecto_id])}?tab=personal",
+            })
         messages.success(request, f'{trabajador.nombre_completo()} registrado correctamente.')
         return redirect(f"{reverse('maquinaria:registro_lista', args=[proyecto_id])}?tab=personal")
+    if es_ajax and request.method == 'POST':
+        errores = {k: [str(e) for e in v] for k, v in form.errors.items()}
+        return JsonResponse({'ok': False, 'errors': errores}, status=400)
     return render(request, 'maquinaria/trabajador_form.html', {
         'form': form, 'proyecto': proyecto, 'titulo': 'Nuevo personal',
     })
@@ -505,6 +518,9 @@ def registro_lista(request, proyecto_id):
         .order_by('codigo')
     )
 
+    # Form vacío para el modal "Nuevo personal" (se envía vía AJAX).
+    trabajador_form = TrabajadorForm()
+
     return render(request, 'maquinaria/registro_lista.html', {
         'proyecto':                 proyecto,
         'trabajadores':             trabajadores,
@@ -512,6 +528,7 @@ def registro_lista(request, proyecto_id):
         'cuadrillas':               cuadrillas,
         'cargos':                   cargos,
         'tab_activa':               tab_activa,
+        'trabajador_form':          trabajador_form,
     })
 
 

@@ -143,9 +143,10 @@
       <div class="text-muted">
         <strong>{{ trabajadores|length }}</strong> registrado{{ trabajadores|length|pluralize:"s" }}
       </div>
-      <a href="{% url 'maquinaria:trabajador_crear' proyecto.pk %}" class="btn btn-primary btn-sm">
+      <button type="button" class="btn btn-primary btn-sm"
+              data-bs-toggle="modal" data-bs-target="#modalNuevoTrabajador">
         <i class="bi bi-person-plus me-1"></i>Nuevo personal
-      </a>
+      </button>
     </div>
 
     <div class="card">
@@ -221,9 +222,10 @@
                 <i class="bi bi-people" style="font-size:2rem;opacity:.25;display:block;margin-bottom:.5rem"></i>
                 No hay personal registrado todavía.
                 <div class="mt-2">
-                  <a href="{% url 'maquinaria:trabajador_crear' proyecto.pk %}" class="btn btn-sm btn-primary">
+                  <button type="button" class="btn btn-sm btn-primary"
+                          data-bs-toggle="modal" data-bs-target="#modalNuevoTrabajador">
                     <i class="bi bi-person-plus me-1"></i>Registrar el primer personal
-                  </a>
+                  </button>
                 </div>
               </td>
             </tr>
@@ -627,6 +629,42 @@
     </div>
   </div>
 </div>
+
+{# ─── Modal Nuevo personal (ventana flotante encima de Cuadrilla) ─── #}
+<div class="modal fade" id="modalNuevoTrabajador" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-md-down">
+    <div class="modal-content">
+      <form id="form-nuevo-trabajador"
+            method="post" enctype="multipart/form-data"
+            action="{% url 'maquinaria:trabajador_crear' proyecto.pk %}">
+        {% csrf_token %}
+        <div class="modal-header py-2">
+          <h5 class="modal-title" style="font-size:.95rem">
+            <i class="bi bi-person-vcard me-1"></i>Nuevo personal
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body form-compact">
+          <div id="form-trabajador-alert" class="alert alert-danger d-none" role="alert">
+            <strong>Revisa los campos marcados.</strong>
+            <ul id="form-trabajador-errlist" class="mb-0 mt-1"></ul>
+          </div>
+          {% with form=trabajador_form %}
+            {% include "maquinaria/_trabajador_form_inner.html" %}
+          {% endwith %}
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary btn-sm" id="btn-guardar-trabajador">
+            <i class="bi bi-check-lg me-1"></i>Registrar personal
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
@@ -677,6 +715,81 @@
   modalEl.addEventListener('show.bs.modal', function () {
     cargar(URL_BASE + '?partial=1');
   });
+})();
+
+// ── Modal "Nuevo personal": submit vía AJAX para no abandonar Cuadrilla ─
+(function () {
+  var form   = document.getElementById('form-nuevo-trabajador');
+  var modal  = document.getElementById('modalNuevoTrabajador');
+  var btn    = document.getElementById('btn-guardar-trabajador');
+  var alertBox = document.getElementById('form-trabajador-alert');
+  var errList  = document.getElementById('form-trabajador-errlist');
+  if (!form || !modal || !btn) return;
+
+  function limpiarErrores() {
+    alertBox.classList.add('d-none');
+    errList.innerHTML = '';
+    form.querySelectorAll('.is-invalid').forEach(function (el) {
+      el.classList.remove('is-invalid');
+    });
+  }
+
+  function marcarErrores(errores) {
+    errList.innerHTML = '';
+    Object.keys(errores).forEach(function (campo) {
+      var msgs = errores[campo];
+      var li = document.createElement('li');
+      li.textContent = campo + ': ' + msgs.join(', ');
+      errList.appendChild(li);
+      // Resalta el input si existe (los campos de Django usan id_<nombre>)
+      var input = form.querySelector('[name="' + campo + '"]');
+      if (input) input.classList.add('is-invalid');
+    });
+    alertBox.classList.remove('d-none');
+    // Scroll al tope del modal para ver el alert
+    form.closest('.modal-body').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    limpiarErrores();
+    btn.disabled = true;
+    var htmlOriginal = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span>Guardando…';
+
+    var fd = new FormData(form);
+    fetch(form.action, {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      body: fd,
+      credentials: 'same-origin',
+    })
+    .then(function (r) {
+      return r.json().then(function (data) { return { status: r.status, data: data }; });
+    })
+    .then(function (resp) {
+      if (resp.data.ok) {
+        // Éxito → cierra modal y recarga la vista para refrescar la tabla
+        var bsModal = bootstrap.Modal.getInstance(modal);
+        if (bsModal) bsModal.hide();
+        window.location.href = resp.data.redirect ||
+          ("{% url 'maquinaria:registro_lista' proyecto.pk %}?tab=personal");
+      } else {
+        marcarErrores(resp.data.errors || {});
+        btn.disabled = false;
+        btn.innerHTML = htmlOriginal;
+      }
+    })
+    .catch(function (err) {
+      errList.innerHTML = '<li>Error de red: ' + err + '</li>';
+      alertBox.classList.remove('d-none');
+      btn.disabled = false;
+      btn.innerHTML = htmlOriginal;
+    });
+  });
+
+  // Al cerrar el modal, limpia los errores para que la próxima apertura empiece limpia.
+  modal.addEventListener('hidden.bs.modal', limpiarErrores);
 })();
 </script>
 {% endblock %}

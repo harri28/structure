@@ -26,6 +26,8 @@ No duplica el esquema de modelos — se enfoca en el **por qué** y el **cómo**
 - La importación popula `Partida` (árbol hasta 5 niveles) e `InsumoPresupuesto`.
 - `gastos_generales_pct`, `utilidad_pct`, `igv_pct` se guardan en el modelo `Presupuesto`.
 - Fórmula de totales: `costo_directo → + GG% → + Utilidad% → sub_total → + IGV% → total_presupuesto`.
+- **Solo desde la web.** La app móvil **no** expone el submódulo "Importar" bajo Presupuesto (ni siquiera a usuarios con `puede_editar_presupuesto`). Razón: el flujo requiere subir un XLSX/PDF grande, validar estructura S10, corregir filas con errores y editar porcentajes — operaciones incómodas e inseguras en pantalla chica. La importación se hace en el escritorio y luego se consulta/opera desde mobile. Si en el futuro se necesita, agregar un endpoint `POST /api/proyectos/<pid>/presupuesto/importar/` dedicado y volver a habilitar la entrada en `mobile/lib/widgets/app_drawer.dart` (actualmente removida con comentario que apunta a esta regla).
+- **Partidas tampoco va en mobile.** El árbol jerárquico de partidas (hasta 5 niveles con ACU, recursos y descomposición) se gestiona solo desde la web. Mobile deja `Insumos` y `Avance Físico` del expandible Presupuesto, pero el sublink `Partidas` queda intencionalmente removido del drawer (comentario en `mobile/lib/widgets/app_drawer.dart` → `_presupuestoExpandible`). Razón: la vista web es de tabla ancha con columnas Ítem/Descripción/Und/Cantidad/Precio/Parcial y árbol colapsable — no encaja en pantalla chica y rara vez se consulta desde campo.
 
 ### Modificaciones
 
