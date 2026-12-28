@@ -74,7 +74,7 @@
         var s = d.sexo.toUpperCase().charAt(0);
         if (s === 'M' || s === 'F') fields.sexo.value = s;
       }
-      showMsg('Datos autocompletados desde RENIEC. Puedes editarlos si es necesario.', true);
+      showMsg('Datos autocompletados desde RENIEC.', true);
     })
     .catch(function (err) {
       console.error('Consulta DNI error:', err);
