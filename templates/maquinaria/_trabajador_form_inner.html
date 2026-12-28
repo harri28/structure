@@ -1,5 +1,29 @@
-  {# ─── Datos personales ────────────────────────────────── #}
-  <div class="card mb-3">
+  {# ─── Foto de perfil (izq.) + Datos personales (der.) ───── #}
+  <div class="row g-3 mb-3">
+  <div class="col-md-3">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-person-square me-1"></i>Foto de perfil</div>
+      <div class="card-body d-flex flex-column align-items-center gap-3">
+        <div id="trab-foto-preview"
+             class="rounded-circle border bg-body-tertiary d-flex align-items-center justify-content-center overflow-hidden"
+             style="width:150px;height:150px">
+          {% if obj and obj.foto %}
+            <img src="{{ obj.foto.url }}" alt="Foto de perfil" class="w-100 h-100 object-fit-cover">
+          {% else %}
+            <i class="bi bi-person-fill text-secondary" style="font-size:4.5rem"></i>
+          {% endif %}
+        </div>
+        <div class="w-100">
+          {{ form.foto }}
+          {% if obj and obj.foto %}
+            <small class="form-text text-muted">Actual: {{ obj.foto.name|cut:"trabajadores/fotos/" }}</small>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-9">
+  <div class="card h-100">
     <div class="card-header"><i class="bi bi-person me-1"></i>Datos personales</div>
     <div class="card-body">
       {# DNI primero: al buscarlo en RENIEC se autocompletan los demás datos. #}
@@ -47,6 +71,31 @@
       </div>
     </div>
   </div>
+  </div>
+  </div>
+
+  <script>
+  // Vista previa de la foto de perfil al elegir el archivo.
+  (function () {
+    var preview = document.getElementById('trab-foto-preview');
+    var input = preview && preview.closest('.card').querySelector('input[type="file"]');
+    if (!input) return;
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        preview.innerHTML = '';
+        var img = document.createElement('img');
+        img.src = e.target.result;
+        img.alt = 'Foto de perfil';
+        img.className = 'w-100 h-100 object-fit-cover';
+        preview.appendChild(img);
+      };
+      reader.readAsDataURL(file);
+    });
+  })();
+  </script>
 
   {# ─── Contacto ──────────────────────────────────────── #}
   <div class="card mb-3">
@@ -219,19 +268,12 @@
     </div>
   </div>
 
-  {# ─── Archivos ─────────────────────────────────────── #}
+  {# ─── Currículum ───────────────────────────────────── #}
   <div class="card mb-3">
-    <div class="card-header"><i class="bi bi-paperclip me-1"></i>Archivos</div>
+    <div class="card-header"><i class="bi bi-paperclip me-1"></i>Currículum</div>
     <div class="card-body">
       <div class="row g-3">
-        <div class="col-md-6">
-          <label class="form-label">Foto</label>
-          {{ form.foto }}
-          {% if obj and obj.foto %}
-            <small class="form-text text-muted">Actual: {{ obj.foto.name|cut:"trabajadores/fotos/" }}</small>
-          {% endif %}
-        </div>
-        <div class="col-md-6">
+        <div class="col-md-12">
           <label class="form-label">CV (PDF o Word)</label>
           {{ form.cv }}
           {% if obj and obj.cv %}
