@@ -634,7 +634,8 @@
 <div class="modal fade" id="modalNuevoTrabajador" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-md-down">
     <div class="modal-content">
-      <form id="form-nuevo-trabajador"
+      {# d-flex + overflow-hidden: sin esto el form impide el scroll de .modal-body #}
+      <form id="form-nuevo-trabajador" class="d-flex flex-column overflow-hidden"
             method="post" enctype="multipart/form-data"
             action="{% url 'maquinaria:trabajador_crear' proyecto.pk %}">
         {% csrf_token %}
