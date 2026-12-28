@@ -13,10 +13,19 @@
             <i class="bi bi-person-fill text-secondary" style="font-size:4.5rem"></i>
           {% endif %}
         </div>
-        <div class="w-100">
-          {{ form.foto }}
+        <div class="w-100 text-center">
+          {# Input nativo oculto: el label hace de botón con texto propio. #}
+          <input type="file" name="{{ form.foto.html_name }}" id="{{ form.foto.id_for_label }}"
+                 accept="image/*" class="d-none">
+          <label for="{{ form.foto.id_for_label }}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-upload me-1"></i>Subir imagen
+          </label>
+          <small id="trab-foto-nombre" class="d-block text-muted text-break mt-1">{% if obj and obj.foto %}{{ obj.foto.name|cut:"trabajadores/fotos/" }}{% endif %}</small>
           {% if obj and obj.foto %}
-            <small class="form-text text-muted">Actual: {{ obj.foto.name|cut:"trabajadores/fotos/" }}</small>
+            <div class="form-check d-inline-block mt-1">
+              <input type="checkbox" class="form-check-input" name="{{ form.foto.html_name }}-clear" id="foto-clear">
+              <label class="form-check-label small" for="foto-clear">Quitar foto</label>
+            </div>
           {% endif %}
         </div>
       </div>
@@ -80,8 +89,10 @@
     var preview = document.getElementById('trab-foto-preview');
     var input = preview && preview.closest('.card').querySelector('input[type="file"]');
     if (!input) return;
+    var nombre = document.getElementById('trab-foto-nombre');
     input.addEventListener('change', function () {
       var file = input.files && input.files[0];
+      if (nombre) nombre.textContent = file ? file.name : '';
       if (!file || !file.type.startsWith('image/')) return;
       var reader = new FileReader();
       reader.onload = function (e) {
