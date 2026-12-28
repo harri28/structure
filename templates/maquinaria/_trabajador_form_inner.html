@@ -2,6 +2,29 @@
   <div class="card mb-3">
     <div class="card-header"><i class="bi bi-person me-1"></i>Datos personales</div>
     <div class="card-body">
+      {# DNI primero: al buscarlo en RENIEC se autocompletan los demás datos. #}
+      <div class="p-3 mb-3 rounded border border-primary-subtle bg-primary-subtle">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-6">
+            <label class="form-label">DNI</label>
+            <div class="input-group">
+              {{ form.dni }}
+              <button type="button" id="btn-buscar-dni" class="btn btn-primary btn-sm"
+                      title="Autocompletar desde RENIEC">
+                <i class="bi bi-search me-1"></i>Buscar en RENIEC
+              </button>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <small class="text-body-secondary">
+              Ingresa el DNI y presiona <strong>Buscar en RENIEC</strong> para completar
+              nombres, apellidos y dirección automáticamente.
+            </small>
+          </div>
+        </div>
+        <small id="dni-msg" class="form-text" style="display:none"></small>
+      </div>
+
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">Nombres <span class="text-danger">*</span></label>
@@ -12,25 +35,14 @@
           {{ form.apellidos }}
         </div>
         <div class="col-md-4">
-          <label class="form-label">DNI</label>
-          <div class="input-group">
-            {{ form.dni }}
-            <button type="button" id="btn-buscar-dni" class="btn btn-outline-primary btn-sm"
-                    title="Autocompletar desde RENIEC">
-              <i class="bi bi-search me-1"></i>Buscar
-            </button>
-          </div>
-          <small id="dni-msg" class="form-text" style="display:none"></small>
-        </div>
-        <div class="col-md-2">
           <label class="form-label">Fecha de nacimiento</label>
           {{ form.fecha_nacimiento }}
         </div>
-        <div class="col-md-3">
+        <div class="col-md-4">
           <label class="form-label">Sexo</label>
           {{ form.sexo }}
         </div>
-        <div class="col-md-3">
+        <div class="col-md-4">
           <label class="form-label">Estado civil</label>
           {{ form.estado_civil }}
         </div>

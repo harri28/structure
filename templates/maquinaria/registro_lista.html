@@ -790,6 +790,12 @@
 
   // Al cerrar el modal, limpia los errores para que la próxima apertura empiece limpia.
   modal.addEventListener('hidden.bs.modal', limpiarErrores);
+
+  // El DNI es el primer dato a ingresar: el cursor arranca ahí.
+  modal.addEventListener('shown.bs.modal', function () {
+    var dni = form.querySelector('[name="dni"]');
+    if (dni) dni.focus();
+  });
 })();
 </script>
 {% include "maquinaria/_trabajador_dni_js.html" %}
