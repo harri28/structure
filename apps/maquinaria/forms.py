@@ -157,7 +157,10 @@ class TrabajadorForm(forms.ModelForm):
             'estado_civil':      forms.Select(attrs={'class': 'form-select'}),
             'lugar_nacimiento':  forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Cajamarca'}),
             # Contacto
-            'telefono':          forms.TextInput(attrs={'class': 'form-control', 'inputmode': 'tel', 'placeholder': '9XXXXXXXX'}),
+            # maxlength 11 = 9 dígitos + 2 espacios del formato "999 999 999"
+            'telefono':          forms.TextInput(attrs={'class': 'form-control', 'inputmode': 'numeric',
+                                   'maxlength': 11, 'placeholder': '999 999 999',
+                                   'data-mask': 'telefono9'}),
             'telefono2':         forms.TextInput(attrs={'class': 'form-control', 'inputmode': 'tel', 'placeholder': 'Opcional'}),
             'email':             forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com'}),
             'direccion':         forms.TextInput(attrs={'class': 'form-control'}),
@@ -214,6 +217,13 @@ class TrabajadorForm(forms.ModelForm):
         self.fields['tipo_personal'].empty_label = '— Sin cargo asignado —'
         # Mostrar solo el nombre en el dropdown (sin el código técnico)
         self.fields['tipo_personal'].label_from_instance = lambda tp: tp.nombre
+
+    def clean_telefono(self):
+        """Se guarda solo con dígitos; en pantalla se muestra como '999 999 999'."""
+        digitos = ''.join(ch for ch in (self.cleaned_data.get('telefono') or '') if ch.isdigit())
+        if digitos and len(digitos) != 9:
+            raise forms.ValidationError('El teléfono principal debe tener 9 dígitos.')
+        return digitos
 
 
 class DocumentoTrabajadorForm(forms.ModelForm):

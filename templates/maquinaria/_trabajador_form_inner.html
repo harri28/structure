@@ -308,3 +308,28 @@
       </div>
     </div>
   </div>
+
+  <script>
+  // Teléfono principal: solo dígitos, máximo 9, agrupados "999 999 999".
+  (function () {
+    document.querySelectorAll('input[data-mask="telefono9"]').forEach(function (el) {
+      function formatear(digitos) {
+        return digitos.replace(/(\d{3})(?=\d)/g, '$1 ');
+      }
+      function aplicar() {
+        // Mantener el cursor después del mismo dígito tras reformatear.
+        var antes = el.value.slice(0, el.selectionStart || 0).replace(/\D/g, '').length;
+        var digitos = el.value.replace(/\D/g, '').slice(0, 9);
+        el.value = formatear(digitos);
+        var pos = 0, vistos = 0;
+        while (pos < el.value.length && vistos < antes) {
+          if (/\d/.test(el.value[pos])) vistos++;
+          pos++;
+        }
+        if (document.activeElement === el) el.setSelectionRange(pos, pos);
+      }
+      el.addEventListener('input', aplicar);
+      aplicar();
+    });
+  })();
+  </script>
