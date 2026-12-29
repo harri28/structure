@@ -575,10 +575,6 @@
 
           <div class="row g-2 mb-3">
             <div class="col-sm-6">
-              <label class="form-label fw-semibold">Fecha</label>
-              <input type="date" name="fecha" value="{% now 'Y-m-d' %}" class="form-control form-control-sm" required>
-            </div>
-            <div class="col-sm-6">
               <label class="form-label fw-semibold">Cuadrilla</label>
               <select id="asis-filtro-cuadrilla" class="form-select form-select-sm">
                 <option value="">Todas las cuadrillas</option>
@@ -586,6 +582,22 @@
                   <option value="{{ c.pk }}">{{ c.nombre }}</option>
                 {% endfor %}
               </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label fw-semibold">Fecha</label>
+              <input type="hidden" name="fecha" id="asis-fecha" value="{% now 'Y-m-d' %}">
+              <div class="d-flex gap-2">
+                <select id="asis-dia" class="form-select form-select-sm" style="max-width:80px" aria-label="Día"></select>
+                <select id="asis-mes" class="form-select form-select-sm" aria-label="Mes">
+                  <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+                  <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+                  <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+                  <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+                </select>
+                <select id="asis-anio" class="form-select form-select-sm" style="max-width:95px" aria-label="Año">
+                  {% for a in anios_asistencia %}<option value="{{ a }}">{{ a }}</option>{% endfor %}
+                </select>
+              </div>
             </div>
             <div class="col-12">
               <div class="text-muted" style="font-size:.78rem">
@@ -605,8 +617,13 @@
               </thead>
               <tbody>
               {% for t in trabajadores %}
-                <tr data-cuadrillas="{{ t.cuadrilla_ids }}">
-                  <td class="fw-semibold">{{ t.apellidos }}, {{ t.nombres }}</td>
+                <tr data-cuadrillas="{{ t.cuadrilla_ids }}" data-registro="{{ t.fecha_registro|date:'Y-m-d' }}">
+                  <td class="fw-semibold">
+                    {{ t.apellidos }}, {{ t.nombres }}
+                    <div class="asis-bloqueo text-muted fw-normal d-none" style="font-size:.72rem">
+                      <i class="bi bi-lock me-1"></i>Registrado el {{ t.fecha_registro|date:'d/m/Y' }}
+                    </div>
+                  </td>
                   <td class="text-muted">{{ t.cuadrilla_nombre|default:"—" }}</td>
                   <td class="text-center">
                     <input type="hidden" name="trabajadores" value="{{ t.pk }}">
@@ -706,19 +723,53 @@
   if (!sel || !tabla) return;
   var filas = tabla.querySelectorAll('tbody tr[data-cuadrillas]');
 
+  // Fecha separada en Día / Mes / Año → se arma en el hidden `fecha` (yyyy-mm-dd).
+  var fDia = document.getElementById('asis-dia');
+  var fMes = document.getElementById('asis-mes');
+  var fAnio = document.getElementById('asis-anio');
+  var fHidden = document.getElementById('asis-fecha');
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function poblarDias() {
+    var a = +fAnio.value, m = +fMes.value;
+    var total = new Date(a, m, 0).getDate();
+    var actual = Math.min(+fDia.value || 1, total);
+    fDia.innerHTML = '';
+    for (var d = 1; d <= total; d++) fDia.add(new Option(pad(d), d));
+    fDia.value = actual;
+  }
+  function fechaElegida() { return fAnio.value + '-' + pad(+fMes.value) + '-' + pad(+fDia.value); }
+
   function aplicar() {
-    var id = sel.value, visibles = 0;
+    var id = sel.value, fecha = fechaElegida(), visibles = 0, habilitados = 0;
+    fHidden.value = fecha;
     filas.forEach(function (tr) {
-      var ok = !id || tr.dataset.cuadrillas.split(' ').indexOf(id) !== -1;
-      tr.classList.toggle('d-none', !ok);
-      tr.querySelectorAll('input').forEach(function (inp) { inp.disabled = !ok; });
-      if (ok) visibles++;
+      var enCuadrilla = !id || tr.dataset.cuadrillas.split(' ').indexOf(id) !== -1;
+      // Días anteriores al registro del trabajador: fila bloqueada, no se envía.
+      var bloqueado = !!tr.dataset.registro && fecha < tr.dataset.registro;
+      tr.classList.toggle('d-none', !enCuadrilla);
+      tr.classList.toggle('opacity-50', bloqueado);
+      tr.querySelector('.asis-bloqueo').classList.toggle('d-none', !bloqueado);
+      tr.querySelectorAll('input').forEach(function (inp) { inp.disabled = !enCuadrilla || bloqueado; });
+      if (enCuadrilla) visibles++;
+      if (enCuadrilla && !bloqueado) habilitados++;
     });
     if (vacio) vacio.classList.toggle('d-none', !(id && visibles === 0));
-    if (btn) btn.disabled = filas.length > 0 && visibles === 0;
+    // Sin nadie habilitado no se guarda: el servidor interpretaría la lista vacía como "todos".
+    if (btn) btn.disabled = filas.length > 0 && habilitados === 0;
   }
+
+  function hoy() {
+    var h = new Date();
+    fAnio.value = h.getFullYear(); fMes.value = h.getMonth() + 1; poblarDias(); fDia.value = h.getDate();
+  }
+
+  fAnio.addEventListener('change', function () { poblarDias(); aplicar(); });
+  fMes.addEventListener('change', function () { poblarDias(); aplicar(); });
+  fDia.addEventListener('change', aplicar);
   sel.addEventListener('change', aplicar);
-  if (modal) modal.addEventListener('hidden.bs.modal', function () { sel.value = ''; aplicar(); });
+  if (modal) modal.addEventListener('hidden.bs.modal', function () { sel.value = ''; hoy(); aplicar(); });
+  hoy(); aplicar();
 })();
 
 // ── Ver asistencia (modal con contenido vía fetch) ─────────────────────

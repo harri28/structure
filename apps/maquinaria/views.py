@@ -21,6 +21,12 @@ from .forms import (
 from config.permisos import requiere, proyecto_visible
 
 
+def _fecha_registro_trabajador(t):
+    """Fecha desde la que se puede registrar asistencia: ingreso a obra o, si falta, alta en el sistema."""
+    from django.utils import timezone
+    return t.fecha_ingreso or timezone.localdate(t.created_at)
+
+
 # ── Dashboard ─────────────────────────────────────────────────────────
 
 @requiere('puede_ver_maquinaria', 'puede_gestionar_maquinaria')
@@ -501,6 +507,11 @@ def registro_lista(request, proyecto_id):
         t.faltas_mes    = datos['faltas']
         t.cuadrilla_nombre = cuadrilla_por_trab.get(t.pk, '')
         t.cuadrilla_ids    = ' '.join(cuadrilla_ids_por_trab.get(t.pk, []))
+        t.fecha_registro   = _fecha_registro_trabajador(t)
+
+    # Años del selector de "Registrar asistencia": desde el registro más antiguo hasta hoy.
+    anio_min = min([t.fecha_registro.year for t in trabajadores] + [hoy.year])
+    anios_asistencia = list(range(hoy.year, anio_min - 1, -1))
 
     tab = request.GET.get('tab', 'personal')
     if tab == 'cuadrilla':
@@ -532,6 +543,7 @@ def registro_lista(request, proyecto_id):
         'cargos':                   cargos,
         'tab_activa':               tab_activa,
         'trabajador_form':          trabajador_form,
+        'anios_asistencia':         anios_asistencia,
     })
 
 
@@ -611,6 +623,11 @@ def asistencia_registrar_rapido(request, proyecto_id):
     if enviados:
         ids_enviados = {int(x) for x in enviados if x.isdigit()}
         trab_ids_activos &= ids_enviados
+    # No se registra asistencia en días anteriores al registro del trabajador.
+    trab_ids_activos = {
+        t.pk for t in Trabajador.objects.filter(pk__in=trab_ids_activos)
+        if _fecha_registro_trabajador(t) <= fecha
+    }
     obs_general = (request.POST.get('observaciones_generales') or '').strip()[:200]
     cambios = 0
     for trab_id in trab_ids_activos:
