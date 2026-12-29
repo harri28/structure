@@ -486,10 +486,12 @@ def registro_lista(request, proyecto_id):
 
     # Primera cuadrilla asociada por trabajador (si pertenece a varias, se muestra la primera)
     cuadrilla_por_trab = {}
+    cuadrilla_ids_por_trab = {}   # todas las cuadrillas del trabajador (filtro del modal de asistencia)
     for ic in (IntegranteCuadrilla.objects
                .filter(cuadrilla__proyecto=proyecto)
                .select_related('cuadrilla')):
         cuadrilla_por_trab.setdefault(ic.trabajador_id, ic.cuadrilla.nombre)
+        cuadrilla_ids_por_trab.setdefault(ic.trabajador_id, []).append(str(ic.cuadrilla_id))
 
     # Enriquecemos cada trabajador activo con atributos ad-hoc para el template
     trabajadores = list(trabajadores.order_by('apellidos', 'nombres'))
@@ -498,6 +500,7 @@ def registro_lista(request, proyecto_id):
         t.asistidas_mes = datos['asistidas']
         t.faltas_mes    = datos['faltas']
         t.cuadrilla_nombre = cuadrilla_por_trab.get(t.pk, '')
+        t.cuadrilla_ids    = ' '.join(cuadrilla_ids_por_trab.get(t.pk, []))
 
     tab = request.GET.get('tab', 'personal')
     if tab == 'cuadrilla':
@@ -602,6 +605,12 @@ def asistencia_registrar_rapido(request, proyecto_id):
     trab_ids_activos = set(
         Trabajador.objects.filter(proyecto=proyecto, activo=True).values_list('pk', flat=True)
     )
+    # Si el modal filtró por cuadrilla, solo llegan los trabajadores visibles en `trabajadores`;
+    # al resto no se le toca la asistencia de ese día.
+    enviados = request.POST.getlist('trabajadores')
+    if enviados:
+        ids_enviados = {int(x) for x in enviados if x.isdigit()}
+        trab_ids_activos &= ids_enviados
     obs_general = (request.POST.get('observaciones_generales') or '').strip()[:200]
     cambios = 0
     for trab_id in trab_ids_activos:

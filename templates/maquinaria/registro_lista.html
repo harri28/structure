@@ -578,15 +578,24 @@
               <label class="form-label fw-semibold">Fecha</label>
               <input type="date" name="fecha" value="{% now 'Y-m-d' %}" class="form-control form-control-sm" required>
             </div>
-            <div class="col-sm-6 d-flex align-items-end">
+            <div class="col-sm-6">
+              <label class="form-label fw-semibold">Cuadrilla</label>
+              <select id="asis-filtro-cuadrilla" class="form-select form-select-sm">
+                <option value="">Todas las cuadrillas</option>
+                {% for c in cuadrillas %}
+                  <option value="{{ c.pk }}">{{ c.nombre }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
               <div class="text-muted" style="font-size:.78rem">
-                Marcá los presentes. Los no marcados se guardan como <strong class="text-danger">Falta</strong>.
+                Marca los presentes. Los no marcados se guardan como <strong class="text-danger">Falta</strong>.
               </div>
             </div>
           </div>
 
           <div class="table-responsive">
-            <table class="table table-sm mb-0 align-middle" style="font-size:.82rem">
+            <table class="table table-sm mb-0 align-middle" id="asis-tabla" style="font-size:.82rem">
               <thead style="background:#f9fafb">
                 <tr>
                   <th style="min-width:180px">Trabajador</th>
@@ -596,10 +605,11 @@
               </thead>
               <tbody>
               {% for t in trabajadores %}
-                <tr>
+                <tr data-cuadrillas="{{ t.cuadrilla_ids }}">
                   <td class="fw-semibold">{{ t.apellidos }}, {{ t.nombres }}</td>
                   <td class="text-muted">{{ t.cuadrilla_nombre|default:"—" }}</td>
                   <td class="text-center">
+                    <input type="hidden" name="trabajadores" value="{{ t.pk }}">
                     <div class="form-check d-inline-block m-0">
                       <input type="checkbox" name="presente__{{ t.pk }}" class="form-check-input" checked>
                     </div>
@@ -610,6 +620,9 @@
                   <td colspan="3" class="text-center text-muted py-3">Sin personal activo.</td>
                 </tr>
               {% endfor %}
+                <tr id="asis-sin-resultados" class="d-none">
+                  <td colspan="3" class="text-center text-muted py-3">Esta cuadrilla no tiene personal activo.</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -623,7 +636,7 @@
         </div>
         <div class="modal-footer py-2">
           <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-primary btn-sm">
+          <button type="submit" class="btn btn-primary btn-sm" id="asis-btn-guardar">
             <i class="bi bi-check-lg me-1"></i>Guardar asistencia
           </button>
         </div>
@@ -679,6 +692,33 @@
     var btn = document.getElementById('tab-' + hashTab);
     if (btn && window.bootstrap) new bootstrap.Tab(btn).show();
   }
+})();
+
+// ── Registrar asistencia: filtro por cuadrilla ─────────────────────────
+// Las filas ocultas quedan con sus inputs deshabilitados, así no se envían
+// y el servidor no toca la asistencia de las otras cuadrillas.
+(function () {
+  var sel   = document.getElementById('asis-filtro-cuadrilla');
+  var tabla = document.getElementById('asis-tabla');
+  var vacio = document.getElementById('asis-sin-resultados');
+  var btn   = document.getElementById('asis-btn-guardar');
+  var modal = document.getElementById('modalRegistrarAsistencia');
+  if (!sel || !tabla) return;
+  var filas = tabla.querySelectorAll('tbody tr[data-cuadrillas]');
+
+  function aplicar() {
+    var id = sel.value, visibles = 0;
+    filas.forEach(function (tr) {
+      var ok = !id || tr.dataset.cuadrillas.split(' ').indexOf(id) !== -1;
+      tr.classList.toggle('d-none', !ok);
+      tr.querySelectorAll('input').forEach(function (inp) { inp.disabled = !ok; });
+      if (ok) visibles++;
+    });
+    if (vacio) vacio.classList.toggle('d-none', !(id && visibles === 0));
+    if (btn) btn.disabled = filas.length > 0 && visibles === 0;
+  }
+  sel.addEventListener('change', aplicar);
+  if (modal) modal.addEventListener('hidden.bs.modal', function () { sel.value = ''; aplicar(); });
 })();
 
 // ── Ver asistencia (modal con contenido vía fetch) ─────────────────────
