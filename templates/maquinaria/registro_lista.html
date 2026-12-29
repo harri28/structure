@@ -242,14 +242,16 @@
        id="pane-asistencia" role="tabpanel" aria-labelledby="tab-asistencia">
 
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <div class="text-muted" style="font-size:.84rem">
-        Resumen del mes actual · <strong>{{ trabajadores|length }}</strong> trabajador{{ trabajadores|length|pluralize:"es" }} activo{{ trabajadores|length|pluralize:"s" }}
-      </div>
-      <div class="d-flex gap-2">
+      <div class="d-flex align-items-center gap-3">
         <button type="button" class="btn btn-outline-primary btn-sm"
                 data-bs-toggle="modal" data-bs-target="#modalVerAsistencia">
           <i class="bi bi-eye me-1"></i>Ver asistencia
         </button>
+        <div class="text-muted" style="font-size:.84rem">
+          Resumen del mes actual · <strong>{{ trabajadores|length }}</strong> trabajador{{ trabajadores|length|pluralize:"es" }} activo{{ trabajadores|length|pluralize:"s" }}
+        </div>
+      </div>
+      <div class="d-flex gap-2">
         <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalRegistrarAsistencia">
           <i class="bi bi-calendar-check me-1"></i>Registrar asistencia
         </button>
